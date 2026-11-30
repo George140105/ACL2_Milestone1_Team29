@@ -1,0 +1,15 @@
+# secrets
+.env
+config.txt
+!config.example.txt
+
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Milestone 3 runtime output
+milestone3/logs/
