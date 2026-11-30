@@ -1,0 +1,11 @@
+# Versions pinned to the Milestone 1 Kaggle run so the saved models load unchanged.
+scikit-learn==1.6.1
+shap==0.52.0
+joblib>=1.4
+numpy>=2.0
+pandas>=2.2
+
+# Knowledge graph, app, configuration
+neo4j>=5.20
+streamlit>=1.40
+python-dotenv>=1.0
