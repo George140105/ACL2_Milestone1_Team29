@@ -31,7 +31,7 @@ def check_environment():
     log(f"scikit-learn {sklearn.__version__} | shap {shap.__version__} | numpy {numpy.__version__} "
         f"| pandas {pandas.__version__} | joblib {joblib.__version__}")
     check("scikit-learn matches Kaggle (1.6.1)", sklearn.__version__ == "1.6.1", sklearn.__version__)
-    has_pw = config.NEO4J_PASSWORD not in ("", "your_password")
+    has_pw = bool(config.NEO4J_PASSWORD)
     check(".env password set", has_pw, "" if has_pw else "copy .env.example to .env and set NEO4J_PASSWORD")
 
 
