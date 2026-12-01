@@ -21,4 +21,5 @@ if view == "Chat":
     settings = chat_view.render_sidebar(state)
     chat_view.render(state, settings)
 else:
-    prediction_view.render(state)
+    explain_model = prediction_view.render_sidebar(state)
+    prediction_view.render(state, explain_model)

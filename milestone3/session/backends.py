@@ -62,3 +62,19 @@ def available_models() -> list[str]:
         return list(stubs.STUB_MODELS)
     from llm import models
     return list(models.MODEL_IDS)
+
+
+def feature_spec() -> list[dict]:
+    """Form description for the prediction view (prediction.FEATURE_SPEC, Member 2)."""
+    if _stub("prediction"):
+        return list(stubs.STUB_FEATURE_SPEC)
+    import prediction
+    return list(prediction.FEATURE_SPEC)
+
+
+def prefill(entities: Entities) -> dict:
+    """{feature: {"value": v, "source": "chat" | "data" | "default"}} (prediction.prefill, Member 2)."""
+    if _stub("prediction"):
+        return stubs.prefill(entities)
+    import prediction
+    return prediction.prefill(entities)

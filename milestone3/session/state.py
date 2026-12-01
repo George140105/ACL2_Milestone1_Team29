@@ -53,6 +53,8 @@ class SessionState:
     pending: PendingClarification | None = None
     changed_slots: set[str] = field(default_factory=set) # slots changed by the last turn (sidebar highlight)
     prediction_request: Entities | None = None           # set by a podium_prediction turn; read by the prediction view
+    prediction_result: object | None = None               # last PredictionResult shown in the prediction view
+    prediction_explanation: object | None = None          # its LLMAnswer
 
 
 @dataclass

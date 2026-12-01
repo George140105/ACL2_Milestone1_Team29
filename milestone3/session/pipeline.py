@@ -142,6 +142,7 @@ def _process(state: SessionState, text: str, settings: Settings, extraction: Ext
         e = m.entities                                    # only what the prediction needs, never stale slots
         state.prediction_request = Entities(drivers=copy.deepcopy(e.drivers[:1]), race=copy.deepcopy(e.race),
                                             features=copy.deepcopy(e.features))
+        state.prediction_result = state.prediction_explanation = None     # a new request starts a fresh form
         _say(state, "handoff", "Opening the prediction view with the details from your message.")
         _log(state, log_text, "prediction_handoff", m.intent, pred, m.is_followup, m.entities)
         return

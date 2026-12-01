@@ -158,17 +158,19 @@ def run_retrieval(intent: str, entities: Entities) -> RetrievalResult:
 
 # --------------------------------------------------------------------------- prediction
 def predict(entities: Entities, overrides: dict | None = None) -> PredictionResult:
-    feats = {"grid_clean": 5, "qual_pos": 5, "drv_podium_rate_20": 0.25}
+    feats = {k: v["value"] for k, v in prefill(entities).items()}
     feats.update(entities.features or {})
     feats.update(overrides or {})
     stated = set(entities.features or {}) | set(overrides or {})
+    p = max(0.02, min(0.97, 0.9 - 0.05 * feats["grid_clean"] + 0.5 * feats["drv_podium_rate_20"]))
     return PredictionResult(
         driver=(entities.drivers or [{"driverId": 846, "name": "Lando Norris"}])[0], race=entities.race,
         features=feats, defaulted=[f for f in feats if f not in stated],
-        probability=0.42, threshold=0.36, predicted_podium=True, actual_finish=1 if entities.race else None,
-        shap_top=[{"feature": "grid_clean", "value": feats["grid_clean"], "contribution": 0.12},
-                  {"feature": "drv_podium_rate_20", "value": feats["drv_podium_rate_20"], "contribution": 0.05},
-                  {"feature": "qual_pos", "value": feats["qual_pos"], "contribution": -0.03}],
+        probability=p, threshold=0.36, predicted_podium=p >= 0.36, actual_finish=3 if entities.race else None,
+        shap_top=[{"feature": "grid_clean", "value": feats["grid_clean"], "contribution": round(0.3 - 0.03 * feats["grid_clean"], 3)},
+                  {"feature": "drv_podium_rate_20", "value": feats["drv_podium_rate_20"], "contribution": round(0.4 * feats["drv_podium_rate_20"] - 0.04, 3)},
+                  {"feature": "qual_pos", "value": feats["qual_pos"], "contribution": -0.03},
+                  {"feature": "con_podium_rate_20", "value": feats["con_podium_rate_20"], "contribution": -0.02}],
         shap_global=[{"feature": "grid_clean", "share": 0.170}, {"feature": "qual_pos", "share": 0.124}],
         graph_facts=[{"fact": "stub: 3 starts at this circuit before the race, best finish P2"}])
 
@@ -201,3 +203,39 @@ def explain(prediction: PredictionResult, model_id: str) -> LLMAnswer:
 
 
 STUB_MODELS = ["stub-large", "stub-small", "stub-large-offline"]
+
+
+# --------------------------------------------------------------------------- prediction form (placeholder)
+# Same shape as prediction.FEATURE_SPEC (Member 2). Only 6 of the 28 features, with placeholder ranges;
+# the real spec takes its ranges from the training rows in models/inference_support.joblib.
+STUB_FEATURE_SPEC = [
+    {"name": "grid_clean", "label": "Starting grid position", "group": "Grid", "kind": "int", "unit": "position",
+     "min": 1, "max": 26, "default": 12, "help": "Where the driver starts the race; 1 = pole.", "derived": False},
+    {"name": "qual_pos", "label": "Qualifying position", "group": "Qualifying", "kind": "int", "unit": "position",
+     "min": 1, "max": 26, "default": 11, "help": "Final qualifying classification.", "derived": False},
+    {"name": "reached_q3", "label": "Reached Q3", "group": "Qualifying", "kind": "bool", "unit": "",
+     "min": 0, "max": 1, "default": 0, "help": "Did the driver make the top-10 shoot-out?", "derived": False},
+    {"name": "drv_podium_rate_20", "label": "Driver podium rate, last 20 races", "group": "Driver form",
+     "kind": "float", "unit": "share 0 to 1", "min": 0.0, "max": 1.0, "default": 0.05,
+     "help": "Share of the driver's previous 20 races that ended on the podium.", "derived": False},
+    {"name": "con_podium_rate_20", "label": "Team podium rate, last 20 races", "group": "Constructor form",
+     "kind": "float", "unit": "share 0 to 1", "min": 0.0, "max": 1.0, "default": 0.05,
+     "help": "Share of the team's previous 20 entries that ended on the podium.", "derived": False},
+    {"name": "drv_standing_pos_before", "label": "Championship position before the race", "group": "Standings",
+     "kind": "int", "unit": "position", "min": 1, "max": 60, "default": 12,
+     "help": "Driver's championship position after the previous round.", "derived": False},
+    {"name": "grid_minus_qual", "label": "Grid minus qualifying position", "group": "Grid", "kind": "int",
+     "unit": "places", "min": -20, "max": 20, "default": 0, "help": "Computed from the two positions.", "derived": True},
+]
+
+
+def prefill(entities: Entities) -> dict:
+    """Initial form values with their source: "chat" (stated in the message), "data" or "default"."""
+    out = {f["name"]: {"value": f["default"], "source": "default"} for f in STUB_FEATURE_SPEC if not f["derived"]}
+    if entities.race and entities.drivers:                # pretend the race row is in the data
+        out["drv_podium_rate_20"] = {"value": 0.35, "source": "data"}
+        out["drv_standing_pos_before"] = {"value": 4, "source": "data"}
+    for name, value in (entities.features or {}).items():
+        if name in out:
+            out[name] = {"value": value, "source": "chat"}
+    return out
