@@ -12,7 +12,7 @@ Follows each of the 40 test questions through the deployed system and stops at t
                   (correctness below 1 with no number or name the model was not given)
     hallucination the answer states a number or a name that is not in what the model was given
 Pipeline stages come from check_qa.py (the live run with the deployed classifier). The two model stages use each
-compared model's answer with the deployed prompt (v2, few-shot); for questions the classifier got wrong, those answers
+compared model's answer with the deployed prompt (prompts.PROMPT_VERSION, few-shot); for questions the classifier got wrong, those answers
 were made from the correct rows, so both kinds of failure are counted. Prediction questions stop at the pipeline
 stages (their explanations are scored separately in compare_llms.py).
 Writes evaluation/results/error_analysis.md and error_analysis.csv.
@@ -27,6 +27,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from llm.prompts import PROMPT_VERSION as DEPLOYED  # noqa: E402
 
 RESULTS = ROOT / "evaluation" / "results"
 STAGES = ["clarification", "intent", "entity", "query", "misread rows", "hallucination"]
@@ -54,7 +56,7 @@ def model_stage(a: dict) -> tuple[str, str]:
 
 def analyse() -> pd.DataFrame:
     pipeline = {r["id"]: r for r in _read("qa_retrieval.jsonl")}
-    answers = [a for a in _read("llm_answers.jsonl") if a["prompt"] == "v2" and a["few_shot"]]
+    answers = [a for a in _read("llm_answers.jsonl") if a["prompt"] == DEPLOYED and a["few_shot"]]
     rows = []
     for a in answers:
         p = pipeline[a["id"]]
@@ -78,7 +80,7 @@ def main() -> None:
     df = analyse()
     df.to_csv(RESULTS / "error_analysis.csv", index=False)
     md = ["# Error analysis by stage", "",
-          "First failing stage for each question and model (deployed prompt v2, few-shot). Pipeline failures are the "
+          "First failing stage for each question and model (deployed prompt, few-shot). Pipeline failures are the "
           "same for every model.", ""]
     counts = df.pivot_table(index="model", columns="stage", values="id", aggfunc="count", fill_value=0)
     cols = [c for c in STAGES + ["api error", "ok"] if c in counts.columns]
@@ -99,7 +101,7 @@ def main() -> None:
         md.append("")
     # the model stages on their own: every answer was made from the correct template's rows, so this shows what the
     # models get wrong even where the classifier failed first (those cases are hidden in the table above)
-    answers = [a for a in _read("llm_answers.jsonl") if a["prompt"] == "v2" and a["few_shot"]]
+    answers = [a for a in _read("llm_answers.jsonl") if a["prompt"] == DEPLOYED and a["few_shot"]]
     own = pd.DataFrame([{"model": a["model"], "id": a["id"], "question": a["question"],
                          "stage": model_stage(a)[0], "why": model_stage(a)[1], "answer": a.get("answer") or ""}
                         for a in answers])

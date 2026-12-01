@@ -7,6 +7,8 @@ Milestone 1 global importance and the pre-race graph facts, never the actual rac
 """
 from __future__ import annotations
 
+import re
+
 from contracts import Entities, PredictionResult, RetrievalResult
 from llm.feature_names import name as fname
 from llm.feature_names import value_text
@@ -33,7 +35,20 @@ ANSWER_RULES_BY_VERSION = {
 5. Work the scope of the figures into one of your sentences as a short clause; never write a separate "Scope:" line.
 6. Start with the answer itself, with no greeting, and write 2 to 4 conversational sentences in one paragraph: no lists, no tables, no headings, and never mention "rows", "Cypher", "query" or "database" (say "the data").""",
 }
-PROMPT_VERSION = "v2"
+# v3, after the integration test in the app: Gemini copied the scope note word for word ("Covering races in the
+# seasons asked about..."), and a bare follow-up ("And in 2015?") made gpt-oss-120b answer about the drivers of a
+# worked example. v3 asks for the scope in the model's own words, says the worked examples are only examples, and the
+# context of a follow-up names the question it continues.
+ANSWER_RULES_BY_VERSION["v3"] = (ANSWER_RULES_BY_VERSION["v2"]
+    .replace('5. Work the scope of the figures into one of your sentences as a short clause; never write a separate "Scope:" line.',
+             '5. Work the scope of the figures into one of your sentences as a short clause in your own words, keeping only the '
+             'part that matters for this answer (for example "counting Grand Prix points only"); never copy the scope text '
+             'word for word and never write a separate "Scope:" line.')
+    + "\n7. If the context shows an earlier question, the question is a follow-up of it: it asks the same kind of thing "
+      "for the entities and results given now. Answer only the current question and never mention the earlier one or "
+      "what the results do not cover about it. Earlier worked examples are only examples: never mention their "
+      "drivers, teams or figures.")
+PROMPT_VERSION = "v3"
 ANSWER_RULES = ANSWER_RULES_BY_VERSION[PROMPT_VERSION]
 
 
@@ -56,19 +71,33 @@ def entities_text(e: Entities | None) -> str:
     return "; ".join(parts) or "none"
 
 
-def rows_table(columns: list[str], rows: list[dict]) -> str:
+def cell(value) -> str:
+    """A result value as text: a whole-number float reads as an integer (385.0 -> 385), as a fan would write it."""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
+def rows_table(columns: list[str], rows: list[dict], whole: bool = False) -> str:
+    """The results as a pipe table. whole=True (prompt v3) writes whole-number floats as integers; v1 and v2 keep the
+    graph's own text, so their evaluation prompts stay unchanged."""
     cols = columns or (list(rows[0]) if rows else [])
-    lines = [" | ".join(cols)] + [" | ".join(str(r.get(c, "")) for c in cols) for r in rows]
+    show = cell if whole else str
+    lines = [" | ".join(cols)] + [" | ".join(show(r.get(c, "")) for c in cols) for r in rows]
     return "\n".join(lines)
 
 
-def _context(question: str, intent: str, template_id: str, ents: str, scope: str, table: str) -> str:
-    return (f"Question: {question}\n"
+def _context(question: str, intent: str, template_id: str, ents: str, scope: str, table: str,
+             previous: str | None = None) -> str:
+    follow = f"Earlier question (context only, already answered): {previous}\n" if previous else ""
+    return (f"{follow}Question: {question}\n"
             f"Detected intent: {intent} (question type {template_id})\n"
             f"Entities: {ents}\n"
             f"Scope of the figures: {scope}\n"
             f"Results from the knowledge graph:\n{table}")
 
+
+_WHOLE = re.compile(r"\b(\d+)\.0\b")
 
 # --------------------------------------------------------------------------- few-shot examples (real values)
 FEW_SHOT = [
@@ -98,14 +127,17 @@ FEW_SHOT = [
 
 
 def answer_messages(question: str, retrieval: RetrievalResult, entities: Entities | None = None,
-                    few_shot: bool = True, version: str = PROMPT_VERSION) -> list[dict]:
+                    few_shot: bool = True, version: str = PROMPT_VERSION, previous: str | None = None) -> list[dict]:
     system = PERSONA + "\n\n" + ANSWER_RULES_BY_VERSION[version]
     msgs = [{"role": "system", "content": system}]
+    whole = version not in ("v1", "v2")
     if few_shot:
         for ctx, ans in FEW_SHOT:
+            if whole:                                  # v3 writes whole numbers as integers, examples included
+                ctx, ans = _WHOLE.sub(r"\1", ctx), _WHOLE.sub(r"\1", ans)
             msgs += [{"role": "user", "content": ctx}, {"role": "assistant", "content": ans}]
     ctx = _context(question, retrieval.intent, retrieval.template_id, entities_text(entities), retrieval.scope,
-                   rows_table(retrieval.columns, retrieval.rows))
+                   rows_table(retrieval.columns, retrieval.rows, whole=whole), previous)
     msgs.append({"role": "user", "content": ctx})
     return msgs
 

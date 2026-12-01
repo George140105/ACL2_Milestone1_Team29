@@ -10,7 +10,7 @@ returned, and run() then reports its missing slots so the app can ask for them.
                              reliability, "driver/line-up" -> drivers, else season_summary
     head_to_head             2 drivers: "qualif" -> quali_compare; team named or "teammate/ahead" ->
                              teammate_finish; season(s) -> points_compare; else career_compare
-    race_circuit_facts       race -> race_podium; circuit: "where/located/country" -> circuit_location,
+    race_circuit_facts       one driver + race (not "who won") -> driver race_result; race -> race_podium; circuit: "where/located/country" -> circuit_location,
                              "most wins/won/winners" -> circuit_winners, else circuit_races
     qualifying_grid          race: "gain/places" -> grid_gains, else pole_sitter; two drivers -> head_to_head
                              quali_compare; driver+season(s): "Q3" -> q3_appearances, else driver_poles
@@ -67,6 +67,10 @@ def select(intent: str, e: Entities, question: str = "") -> str:
         return "head_to_head.career_compare"
 
     if intent == "race_circuit_facts":
+        # one driver at one race ("What happened to Leclerc at the 2022 French Grand Prix?") is that driver's result,
+        # unless the question asks for the winner or the podium
+        if race and driver and not two and not _has(q, r"who won|winner|podium|top three|who finished|\bwon\b"):
+            return "driver_performance.race_result"
         if race:
             return "race_circuit_facts.race_podium"
         if _has(q, r"\bwhere\b|located|location|country|city"):

@@ -192,7 +192,10 @@ def check_dialogue(item: dict) -> dict:
     rec["entity_ok"], ent_why = entities_ok(entity_ids(ents), item["gold_ids"])
     rows_ok, rows_why = rows_match(trace.get("rows") or [], item["rows"], item["template"])
     wrong_kind = [(k, e) for k, e in zip(kinds, item["expect"]) if k != e]
-    if any({k, e} == {"clarify", "answer"} for k, e in wrong_kind):         # asked when it should answer, or not
+    routed = state.pending.intent if state.pending else state.last_intent  # the intent the app worked with
+    if wrong_kind and routed and routed != item["intent"]:                  # a clarification for the wrong intent
+        rec["stage"], rec["why"] = "intent", f"routed to {routed}; replies {kinds}, expected {item['expect']}"
+    elif any({k, e} == {"clarify", "answer"} for k, e in wrong_kind):       # asked when it should answer, or not
         rec["stage"], rec["why"] = "clarification", f"replies {kinds}, expected {item['expect']}"
     elif wrong_kind:                     # refused, asked to rephrase or opened the prediction view: wrong intent
         rec["stage"], rec["why"] = "intent", f"replies {kinds}, expected {item['expect']}"

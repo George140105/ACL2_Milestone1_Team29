@@ -108,7 +108,7 @@ def test_validation_with_real_spec():
     errs = validate({**values, "grid_clean": None}, FEATURE_SPEC)
     assert len(errs) == 1 and "missing" in errs[0]                                         # required: refused
     errs = validate({**values, "grid_clean": 50}, FEATURE_SPEC)
-    assert len(errs) == 1 and "between 1 to 34" in errs[0]
+    assert len(errs) == 1 and "from 1 to 34" in errs[0]
 
 
 # --------------------------------------------------------------------------- the real module inside the app
@@ -126,7 +126,7 @@ def test_prediction_view_with_real_module(monkeypatch):
     assert metrics["Actual finish"] == "P1"                                    # Norris won Miami 2024
     at.number_input(key="pf_grid_clean").set_value(50).run()
     at.button(key="predict").click().run()
-    assert any("between 1 to 34" in e.value for e in at.error) and not at.metric
+    assert any("from 1 to 34" in e.value for e in at.error) and not at.metric
 
 
 # --------------------------------------------------------------------------- graph facts (no database: queries captured)

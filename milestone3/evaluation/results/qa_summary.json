@@ -1,14 +1,14 @@
 {
   "questions": 40,
-  "end_to_end_ok": 0.7,
-  "intent_accuracy": 0.7,
+  "end_to_end_ok": 0.9,
+  "intent_accuracy": 0.9,
   "entity_accuracy": 1.0,
   "template_rows_ok_given_entities": 1.0,
   "oos_refusal_rate": 0.75,
   "false_refusal_rate": 0.0,
   "failures_by_stage": {
-    "intent": 12
+    "intent": 4
   },
-  "conversations_ok": "5/6",
-  "intent_method": "embedding"
+  "conversations_ok": "6/6",
+  "intent_method": "hybrid"
 }

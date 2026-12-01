@@ -134,3 +134,79 @@ def test_app_refusal_and_api_error(monkeypatch):
     at.chat_input[0].set_value("How many wins did Sebastian Vettel get in 2013?").run()
     assert not at.exception
     assert [e.value for e in at.error].count(API_ERROR) == 2                 # both columns, nothing else
+
+
+# ---------------------------------------------------------------- fixes from the Chrome test of the app
+def test_race_year_rerun_keeps_the_intent_even_if_the_classifier_is_unsure(monkeypatch):
+    # embedding scored "Who won the German Grand Prix 2019" under its minimum and the app asked to rephrase
+    from dataclasses import replace
+
+    from contracts import UNSURE
+    from session import backends
+    real = backends.classify
+    monkeypatch.setattr(backends, "classify", lambda text, method="rules":
+                        replace(real(text, method), label=UNSURE) if "2019" in text else real(text, method))
+    st = chat("Who won the German Grand Prix?", "2019")
+    item = st.messages[-1]
+    assert item["kind"] == "answer" and item["trace"]["template_id"] == "race_circuit_facts.race_podium"
+
+
+def test_a_new_complete_question_does_not_inherit_an_old_season_or_driver():
+    st = chat("How many points did Mick Schumacher score in 2021?", "Who has won the most races at Spa?")
+    params = st.messages[-1]["trace"]["params"]
+    assert st.messages[-1]["trace"]["template_id"] == "race_circuit_facts.circuit_winners"
+    assert params["yearFrom"] is None and params["driverId"] is None and params["circuitId"] is not None
+    # a question that points back still uses the cache
+    st = chat("How many points did Lando Norris score in 2021?", "How many podiums did he get in 2022?")
+    trace = st.messages[-1]["trace"]
+    assert trace["entities"]["drivers"][0]["name"] == "Lando Norris" and trace["entities"]["year_from"] == 2022
+
+
+def test_a_follow_up_reaches_the_model_with_the_question_it_continues(monkeypatch):
+    seen = []
+    monkeypatch.setattr(providers, "chat", lambda model_id, messages, max_tokens=400:
+                        (seen.append(messages[-1]["content"]) or "ok", 1, 1, 0.1))
+    chat("How many wins did Sebastian Vettel get in 2013?", "And in 2012?", "And in qualifying?",
+         models_=MODELS[:1])
+    assert not seen[0].startswith("Earlier question")
+    assert seen[1].startswith("Earlier question (context only, already answered): How many wins did Sebastian Vettel get "
+                              "in 2013?\nQuestion: And in 2012?")
+    assert seen[2].startswith("Earlier question (context only, already answered): How many wins did Sebastian Vettel")
+
+
+def test_refusals_for_later_seasons_and_other_sports():
+    st = chat("Who won the 2026 championship?")
+    assert st.messages[-1]["content"].startswith(OUT_OF_SCOPE_MESSAGE) and "1950 to 2024" in st.messages[-1]["content"]
+    st = chat("Predict Lando Norris at the 2025 British Grand Prix")
+    assert "Prediction view" in st.messages[-1]["content"] and st.messages[-1]["trace"] is None
+    st = chat("What is the best football team in Spain?")
+    assert st.messages[-1]["content"] == OUT_OF_SCOPE_MESSAGE and st.pending is None
+
+
+def test_no_data_says_where_the_data_starts(monkeypatch):
+    monkeypatch.setattr(retrieval.graph, "run", lambda cypher, params: [])
+    st = chat("What was the fastest pit stop at the 2010 Monaco Grand Prix?")
+    item = st.messages[-1]
+    assert item["kind"] == "nodata" and item["content"].startswith("The knowledge graph has no data for that question.")
+    assert item["content"].endswith("Pit-stop data starts in 2011.")
+    from session.pipeline import nodata_text
+    assert nodata_text("Pole = first in qualifying (data starts in 1994); penalties can change the grid.").endswith(
+        "Qualifying data starts in 1994.")
+    assert nodata_text("Top 10 by points.") == "The knowledge graph has no data for that question."
+
+
+def test_prediction_without_a_race_asks_for_it_then_opens_the_view():
+    st = chat("Predict Lando Norris")
+    assert st.messages[-1]["kind"] == "clarify" and "Which race should I predict?" in st.messages[-1]["content"]
+    run_turn(st, "the 2024 British Grand Prix", Settings(models=list(MODELS), intent_method="rules"))
+    assert st.messages[-1]["kind"] == "handoff"
+    assert st.prediction_request.race["year"] == 2024 and st.prediction_request.drivers[0]["name"] == "Lando Norris"
+
+
+def test_one_driver_at_one_race_gets_that_drivers_result():
+    from retrieval.router import select
+    from preprocessing import extract
+    q = "What happened to Leclerc at the 2022 French Grand Prix?"
+    assert select("race_circuit_facts", extract(q).entities, q) == "driver_performance.race_result"
+    q = "Who won the 2019 German Grand Prix?"
+    assert select("race_circuit_facts", extract(q).entities, q) == "race_circuit_facts.race_podium"

@@ -123,14 +123,15 @@ def test_compare_sheet_and_error_analysis(run_dir):
     tmp, calls = run_dir
     quiet(compare_llms.main, [])
     answers = [json.loads(x) for x in (tmp / "llm_answers.jsonl").read_text().splitlines()]
-    assert len(answers) == 3 * 3 * 36                  # 3 served models x 3 runs x (32 retrieval + 4 out-of-scope)
+    runs = len(compare_llms.RUNS)
+    assert len(answers) == 3 * runs * 36               # 3 served models x 5 runs x (32 retrieval + 4 out-of-scope)
     assert {a["model"] for a in answers} == set(compare_llms.models.COMPARED)
-    full = [a for a in answers if a["id"] == "dp1" and a["prompt"] == "v2" and a["few_shot"]]
+    full = [a for a in answers if a["id"] == "dp1" and a["prompt"] in ("v2", "v3") and a["few_shot"]]
     assert all(a["correctness"] == 1.0 and a["faithfulness"] == 1.0 for a in full)   # the whole row is quoted
     oos = [a for a in answers if a["intent"] == "out_of_scope"]
     assert oos and all(a["no_data"] and a["refused"] for a in oos)
     table = pd.read_csv(tmp / "llm_comparison.csv")
-    assert len(table) == 9 and set(table.shots) == {"few", "zero"}
+    assert len(table) == 3 * runs and set(table.shots) == {"few", "zero"}
     expl = pd.read_csv(tmp / "llm_explanations.csv")
     assert (expl.causal_language == 1.0).all() and (expl.explained == "20/20").all()
     assert sorted(set(expl.prompt)) == ["v1", "v2"] and len(expl) == 3 * 2

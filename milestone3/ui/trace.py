@@ -65,7 +65,9 @@ def render_trace(trace: dict) -> None:
             c1, c2 = st.columns(2)
             with c1:
                 st.caption("Nodes")
-                st.dataframe(pd.DataFrame(sub.get("nodes", [])), hide_index=True, width="stretch")
+                nodes = pd.DataFrame(sub.get("nodes", []))        # the internal element id is left out
+                nodes = nodes[[c for c in ["label", "name"] if c in nodes] + [c for c in nodes if c not in ("id", "label", "name")]]
+                st.dataframe(nodes, hide_index=True, width="stretch")
             with c2:
                 names = {n["id"]: n.get("name", n["id"]) for n in sub.get("nodes", [])}
                 st.caption("Edges")

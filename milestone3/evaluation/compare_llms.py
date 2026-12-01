@@ -10,8 +10,10 @@ the correct template returns, so this comparison measures the language models, n
 
 Runs, per model:
     v1 few-shot   the first prompt version (the "before" of the before-and-after note)
-    v2 zero-shot  the current prompt without the worked examples
-    v2 few-shot   the current prompt as deployed
+    v2 zero-shot  the second version (no arithmetic, no greeting) without the worked examples
+    v2 few-shot   the second version
+    v3 zero-shot  the deployed prompt without the worked examples
+    v3 few-shot   the deployed prompt (scope in the model's own words, whole numbers as integers, follow-up context)
   on the 32 retrieval questions, plus 5 "no data" stress items (the 4 out-of-scope questions and the empty pit-stop
   question given an empty result: the model must say the data has nothing rather than answer from memory), and
   20 prediction explanations (the 6 explanation cases, the 4 prediction questions and 10 more 2024 predictions
@@ -42,7 +44,8 @@ RESULTS = ROOT / "evaluation" / "results"
 CACHE = ROOT / "evaluation" / "cache" / "llm_cache.jsonl"
 TEST_SET = ROOT / "evaluation" / "qa_test_set.jsonl"
 RETRIEVED = RESULTS / "qa_retrieval.jsonl"
-RUNS = [("v1", True), ("v2", False), ("v2", True)]
+RUNS = [("v1", True), ("v2", False), ("v2", True), ("v3", False), ("v3", True)]
+DEPLOYED = prompts.PROMPT_VERSION
 EXPLAIN_RUNS = ["v1", "v2"]
 # 10 more 2024 test-set predictions (driverId, raceId), drawn with seed 29 from Milestone 1's test predictions,
 # one per driver and race, not used anywhere else: 5 predicted podiums, then 5 predicted non-podiums
@@ -239,8 +242,8 @@ def write_report(answers: list[dict], explains: list[dict]) -> None:
     table, etable = summarise(answers, explains)
     table.to_csv(RESULTS / "llm_comparison.csv", index=False)
     etable.to_csv(RESULTS / "llm_explanations.csv", index=False)
-    deployed = table[(table.prompt == "v2") & (table.shots == "few")]
-    shots = table[table.prompt == "v2"].sort_values(["model", "shots"])
+    deployed = table[(table.prompt == DEPLOYED) & (table.shots == "few")]
+    shots = table[table.prompt == DEPLOYED].sort_values(["model", "shots"])
     before_after = table[table.shots == "few"].sort_values(["model", "prompt"])
     md = ["# Language-model comparison", "",
           f"{len({a['id'] for a in answers if not a['no_data']})} retrieval questions and "
@@ -248,9 +251,9 @@ def write_report(answers: list[dict], explains: list[dict]) -> None:
           "every model. Correctness is measured against the rows the correct template returned at evaluation time. "
           "Correctness and faithfulness are means over answered items; the 'answers_with_' columns "
           "and refusal are shares of answers.", "",
-          "## Deployed prompt (v2, few-shot)", "", md_table(deployed), "",
-          "## Zero-shot vs few-shot (prompt v2)", "", md_table(shots), "",
-          "## Before and after: prompt v1 vs v2 (few-shot)", "", md_table(before_after), "",
+          f"## Deployed prompt ({DEPLOYED}, few-shot)", "", md_table(deployed), "",
+          f"## Zero-shot vs few-shot (prompt {DEPLOYED})", "", md_table(shots), "",
+          "## Before and after: prompt v1 vs v2 vs v3 (few-shot)", "", md_table(before_after), "",
           "## Prediction explanations: prompt v1 (before) vs v2 (after)", "",
           md_table(etable.sort_values(["model", "prompt"]) if len(etable) else etable), ""]
     (RESULTS / "llm_comparison.md").write_text("\n".join(md))

@@ -1,9 +1,9 @@
 {
   "rules": {
     "n": 100,
-    "accuracy": 0.61,
-    "answered_accuracy": 0.8841,
-    "unsure_rate": 0.31,
+    "accuracy": 0.63,
+    "answered_accuracy": 0.9,
+    "unsure_rate": 0.3,
     "per_class_recall": {
       "driver_performance": 0.4,
       "constructor_performance": 0.5,
@@ -14,15 +14,15 @@
       "season_history": 0.8,
       "retirements": 0.6,
       "podium_prediction": 0.7,
-      "out_of_scope": 0.4
+      "out_of_scope": 0.6
     },
     "mean_ms": 0.02
   },
   "embedding": {
     "n": 100,
-    "accuracy": 0.65,
-    "answered_accuracy": 0.8125,
-    "unsure_rate": 0.2,
+    "accuracy": 0.67,
+    "answered_accuracy": 0.8171,
+    "unsure_rate": 0.18,
     "per_class_recall": {
       "driver_performance": 0.8,
       "constructor_performance": 0.8,
@@ -33,15 +33,15 @@
       "season_history": 0.6,
       "retirements": 0.4,
       "podium_prediction": 1.0,
-      "out_of_scope": 0.4
+      "out_of_scope": 0.6
     },
-    "mean_ms": 3.38
+    "mean_ms": 3.31
   },
   "hybrid": {
     "n": 100,
-    "accuracy": 0.76,
-    "answered_accuracy": 0.8539,
-    "unsure_rate": 0.11,
+    "accuracy": 0.78,
+    "answered_accuracy": 0.8667,
+    "unsure_rate": 0.1,
     "per_class_recall": {
       "driver_performance": 0.8,
       "constructor_performance": 0.9,
@@ -52,9 +52,9 @@
       "season_history": 0.8,
       "retirements": 0.6,
       "podium_prediction": 0.9,
-      "out_of_scope": 0.4
+      "out_of_scope": 0.6
     },
-    "mean_ms": 1.07
+    "mean_ms": 1.13
   },
-  "_deploy": "embedding"
+  "_deploy": "hybrid"
 }

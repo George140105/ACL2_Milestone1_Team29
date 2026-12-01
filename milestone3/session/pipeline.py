@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import re
 from dataclasses import dataclass, field
 
 from contracts import (NO_DATA_MESSAGE, OUT_OF_SCOPE, OUT_OF_SCOPE_MESSAGE, PODIUM_PREDICTION,
@@ -24,7 +25,7 @@ from contracts import (NO_DATA_MESSAGE, OUT_OF_SCOPE, OUT_OF_SCOPE_MESSAGE, PODI
 from session import backends
 from session.logger import log_turn
 from session.state import (ASK_AMBIGUOUS, ASK_REPHRASE, REFUSE, PendingClarification, SessionState,
-                           clarifying_question, merge, pick_candidate, resolve_ambiguity)
+                           clarifying_question, merge, pick_candidate, refers_back, resolve_ambiguity)
 
 MISSING_QUESTIONS = {
     "drivers": "Which driver do you mean?",
@@ -35,6 +36,38 @@ MISSING_QUESTIONS = {
     "year_to": "Which season, or range of seasons, do you mean?",
 }
 RACE_YEAR_QUESTION = "Which season do you mean? Please give the year, for example 2019."
+PREDICTION_QUESTIONS = {
+    "drivers": "Which driver should I predict?",
+    "race": "Which race should I predict? Please give the Grand Prix and the year, for example \"2024 Monaco Grand "
+            "Prix\". To try your own values instead, open the Prediction view and enter them by hand.",
+}
+SLOT_WORDS = {"drivers": "the driver", "constructors": "the team", "circuit": "the circuit", "race": "the race",
+              "year_from": "the season", "year_to": "the season", "before_year": "the season"}
+LAST_SEASON = 2024
+_FUTURE_YEAR = re.compile(r"\b(20[3-9]\d|202[5-9])\b")
+
+
+def refusal_text(text: str, intent: str | None = None) -> str:
+    """The fixed refusal, plus one sentence when the reason is a season the graph does not have yet."""
+    if not _FUTURE_YEAR.search(text):
+        return OUT_OF_SCOPE_MESSAGE
+    extra = f" The graph covers the seasons 1950 to {LAST_SEASON}."
+    if intent == PODIUM_PREDICTION or re.search(r"\bpredict|\bpodium|\bchance", text.lower()):
+        extra += " For a later race you can still enter the pre-race values by hand in the Prediction view."
+    return OUT_OF_SCOPE_MESSAGE + extra
+
+
+def nodata_text(scope: str) -> str:
+    """The fixed "no data" message, plus where the template's data starts when its scope says so."""
+    scope = scope or ""
+    m = re.search(r"data starts in (\d{4})", scope)
+    if m:
+        topic = "Pit-stop" if "pit" in scope.lower() else "Qualifying" if re.search(r"qualif|pole", scope, re.I) else "This"
+        return f"{NO_DATA_MESSAGE} {topic} data starts in {m.group(1)}."
+    m = re.search(r"format starts in (\d{4})", scope)
+    if m:
+        return f"{NO_DATA_MESSAGE} The three-part qualifying format starts in {m.group(1)}."
+    return NO_DATA_MESSAGE
 
 
 def _default_intent_method() -> str:
@@ -96,7 +129,8 @@ def _answer_pending(state: SessionState, text: str, settings: Settings) -> bool:
             return True
         state.pending = None
         question = f"{p.original_text.rstrip(' ?.!')} {reply.year_from}"
-        _process(state, question, settings, backends.extract(question), log_text=text)
+        _process(state, question, settings, backends.extract(question), forced_intent=p.intent, log_text=text,
+                 carry=p.carry, previous=p.previous)
         return True
     if p.kind == "ambiguous":
         chosen = pick_candidate(text, p.candidates)
@@ -123,7 +157,8 @@ def _answer_pending(state: SessionState, text: str, settings: Settings) -> bool:
             setattr(ext.entities, s, copy.deepcopy(getattr(reply.entities, s)))
             ext.named_slots.add(s)
     state.pending = None
-    _process(state, p.original_text, settings, ext, forced_intent=p.intent, log_text=text)
+    _process(state, p.original_text, settings, ext, forced_intent=p.intent, log_text=text, carry=p.carry,
+             previous=p.previous)
     return True
 
 
@@ -135,15 +170,25 @@ def run_turn(state: SessionState, text: str, settings: Settings) -> None:
 
 
 def _process(state: SessionState, text: str, settings: Settings, extraction: Extraction,
-             forced_intent: str | None = None, log_text: str | None = None) -> None:
+             forced_intent: str | None = None, log_text: str | None = None, carry: bool | None = None,
+             previous: str | None = None) -> None:
+    """One question through merge, clarification, retrieval and the models. A re-run of a clarified question passes
+    carry and previous, the decisions made for the original message."""
     log_text = log_text or text
     pred = backends.classify(text, settings.intent_method)
     if forced_intent:                                     # re-run of a clarified question: keep its intent
         pred = dataclasses.replace(pred, label=forced_intent, names_intent=True)
-    m = merge(state.cache, state.last_intent, extraction, pred)
+    m = merge(state.cache, state.last_intent, extraction, pred, points_back=refers_back(text), carry=carry)
+
+    # a continuation ("And in 2015?", "And in qualifying?") is answered with the question it follows on from,
+    # so the language model knows what is being asked; a new question becomes the one later turns follow on from
+    if forced_intent is None:
+        continuation = m.is_followup or not extraction.named_slots
+        previous = state.last_question if continuation else None
+    continuation = previous is not None
 
     if m.action == REFUSE:
-        _say(state, "refusal", OUT_OF_SCOPE_MESSAGE)
+        _say(state, "refusal", refusal_text(text, pred.second))
         _log(state, log_text, "refusal", OUT_OF_SCOPE, pred)
         state.changed_slots = set()
         return
@@ -152,22 +197,36 @@ def _process(state: SessionState, text: str, settings: Settings, extraction: Ext
         _log(state, log_text, "rephrase", None, pred)
         return
     if m.action == ASK_AMBIGUOUS:
-        state.pending = PendingClarification("ambiguous", m.ambiguous_slot, m.candidates, m.intent, text, extraction)
+        state.pending = PendingClarification("ambiguous", m.ambiguous_slot, m.candidates, m.intent, text, extraction,
+                                             carry=m.carried, previous=previous)
         _say(state, "clarify", clarifying_question(m.ambiguous_slot, m.candidates))
         _log(state, log_text, "clarify", m.intent, pred, m.is_followup, extraction.entities)
         return
 
     e = extraction.entities
     if "race" in extraction.named_slots and e.race is None and e.year_from is None:
-        state.pending = PendingClarification("race_year", "year_from", [], m.intent, text, extraction)
+        state.cache, state.last_intent, state.changed_slots = m.entities, m.intent, m.changed_slots
+        state.pending = PendingClarification("race_year", "year_from", [], m.intent, text, extraction,
+                                             carry=m.carried, previous=previous)
         _say(state, "clarify", RACE_YEAR_QUESTION)
         _log(state, log_text, "clarify", m.intent, pred, m.is_followup, extraction.entities)
         return
 
     state.cache, state.last_intent, state.changed_slots = m.entities, m.intent, m.changed_slots
+    if not continuation:
+        state.last_question = text
 
     if m.intent == PODIUM_PREDICTION:
         e = m.entities                                    # only what the prediction needs, never stale slots
+        missing = "drivers" if not e.drivers else "race" if not e.race else None
+        if missing:                                       # a prediction is for one driver at one race: ask
+            state.pending = PendingClarification("missing", missing, [], m.intent, text,
+                                                 Extraction(entities=copy.deepcopy(e),
+                                                            named_slots=set(extraction.named_slots)),
+                                                 carry=m.carried, previous=previous)
+            _say(state, "clarify", PREDICTION_QUESTIONS[missing])
+            _log(state, log_text, "clarify", m.intent, pred, m.is_followup, m.entities)
+            return
         state.prediction_request = Entities(drivers=copy.deepcopy(e.drivers[:1]), race=copy.deepcopy(e.race),
                                             features=copy.deepcopy(e.features))
         state.prediction_result = state.prediction_explanation = None     # a new request starts a fresh form
@@ -181,15 +240,17 @@ def _process(state: SessionState, text: str, settings: Settings, extraction: Ext
         slot = r.missing_slots[0]
         state.pending = PendingClarification("missing", slot, [], m.intent, text,
                                              Extraction(entities=copy.deepcopy(m.entities),
-                                                        named_slots=set(extraction.named_slots)))
+                                                        named_slots=set(extraction.named_slots)),
+                                             carry=m.carried, previous=previous)
         _say(state, "clarify", MISSING_QUESTIONS.get(slot, f"Please give the {slot}."))
         _log(state, log_text, "clarify", m.intent, pred, m.is_followup, m.entities, r)
         return
     if r.empty:
-        _say(state, "nodata", NO_DATA_MESSAGE, trace=trace)
+        _say(state, "nodata", nodata_text(r.scope), trace=trace)
         _log(state, log_text, "nodata", m.intent, pred, m.is_followup, m.entities, r)
         return
 
-    answers = [backends.answer(text, r, model_id, settings.few_shot, m.entities) for model_id in settings.models]
+    answers = [backends.answer(text, r, model_id, settings.few_shot, m.entities, previous=previous)
+               for model_id in settings.models]
     _say(state, "answer", "", answers=answers, trace=trace)
     _log(state, log_text, "answer", m.intent, pred, m.is_followup, m.entities, r, answers)

@@ -29,10 +29,10 @@ def test_valid_row_has_no_errors():
 
 
 @pytest.mark.parametrize("name, value, words", [
-    ("grid_clean", 40, "between 1 to 26"),
-    ("grid_clean", 0, "between 1 to 26"),
+    ("grid_clean", 40, "from 1 to 26"),
+    ("grid_clean", 0, "from 1 to 26"),
     ("grid_clean", 2.5, "whole number"),
-    ("drv_podium_rate_20", 1.4, "between 0 to 1"),
+    ("drv_podium_rate_20", 1.4, "from 0 to 1"),
     ("qual_pos", None, "missing"),
     ("qual_pos", float("nan"), "missing"),
     ("reached_q3", 2, "yes or no"),
@@ -75,7 +75,7 @@ def test_out_of_range_value_is_refused_without_a_probability():
     at.sidebar.radio(key="view").set_value("Prediction").run()
     at.number_input(key="pf_grid_clean").set_value(40).run()
     at.button(key="predict").click().run()
-    assert any("Starting grid position must be between 1 to 26" in e.value for e in at.error)
+    assert any("Starting grid position must be from 1 to 26" in e.value for e in at.error)
     assert not at.metric                                                   # no probability shown
 
 

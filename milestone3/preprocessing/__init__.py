@@ -11,9 +11,12 @@ from contracts import Extraction, IntentPrediction
 from .entities import extract, resolve_race
 
 # Which classifier the app uses by default. Set from evaluation/eval_intent.py results (see evaluation/results/):
-# embedding similarity had the higher accuracy with an UNSURE rate within the limit.
-DEFAULT_METHOD = "embedding"
-DEPLOYABLE = ["rules", "embedding"]   # the two approaches the spec compares; "hybrid" is a reported experiment
+# hybrid (the rules decide when they match, the embedding classifier only when the rules are unsure) had the highest
+# accuracy with the lowest UNSURE rate, and the integration test showed embedding alone sending complete questions
+# ("Who won the German Grand Prix 2019", "How many retirements did Ferrari have in 2022?") to "please rephrase".
+# The two approaches the spec compares stay selectable in the app.
+DEFAULT_METHOD = "hybrid"
+DEPLOYABLE = ["rules", "embedding", "hybrid"]
 
 
 def classify(text: str, method: str = DEFAULT_METHOD, extraction: Extraction | None = None) -> IntentPrediction:
@@ -26,7 +29,7 @@ def classify(text: str, method: str = DEFAULT_METHOD, extraction: Extraction | N
         from .intent_embed import classify_embed
         return classify_embed(text, extraction)
     if method == "hybrid":
-        # experiment, not deployed: rules first, embedding only when the rules are unsure
+        # deployed: rules first (precise when a pattern matches), embedding only when the rules are unsure
         from dataclasses import replace
 
         from contracts import UNSURE

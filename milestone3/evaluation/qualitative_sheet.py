@@ -4,7 +4,7 @@ Run from milestone3/ after evaluation/compare_llms.py:
     python -m evaluation.qualitative_sheet               # prints the items, writes results/qualitative_sheet.csv
     python -m evaluation.qualitative_sheet --summarise   # after both raters filled it in: means and agreement
 
-Covers every compared model's answer to the 40 test questions with the deployed prompts (v2, few-shot):
+Covers every compared model's answer to the 40 test questions with the deployed prompts (prompts.PROMPT_VERSION, few-shot):
 the 32 retrieval answers, the 4 out-of-scope questions (answered with no data, so the model has to say so), and
 the 4 prediction questions (their explanations). Each rater scores fluency from 1 (hard to read, robotic or wrong
 register) to 5 (reads like a knowledgeable person talking), and flags causal language (an input "caused", "led to"
@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 
 from evaluation import metrics  # noqa: E402
 from llm import models  # noqa: E402
+from llm.prompts import EXPLAIN_VERSION, PROMPT_VERSION as DEPLOYED  # noqa: E402
 
 RESULTS = ROOT / "evaluation" / "results"
 SHEET = RESULTS / "qualitative_sheet.csv"
@@ -42,8 +43,8 @@ def _read(name: str) -> list[dict]:
 
 def build() -> pd.DataFrame:
     test = [json.loads(x) for x in (ROOT / "evaluation" / "qa_test_set.jsonl").read_text().splitlines()]
-    answers = {(a["model"], a["id"]): a for a in _read("llm_answers.jsonl") if a["prompt"] == "v2" and a["few_shot"]}
-    explains = {(e["model"], e["id"]): e for e in _read("llm_explanations.jsonl") if e.get("prompt", "v2") == "v2"}
+    answers = {(a["model"], a["id"]): a for a in _read("llm_answers.jsonl") if a["prompt"] == DEPLOYED and a["few_shot"]}
+    explains = {(e["model"], e["id"]): e for e in _read("llm_explanations.jsonl") if e.get("prompt", EXPLAIN_VERSION) == EXPLAIN_VERSION}
     compared = [m for m in models.MODEL_IDS if any(k[0] == m for k in answers)]
     rows = []
     for item in (t for t in test if "turns" not in t):

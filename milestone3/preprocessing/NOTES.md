@@ -31,7 +31,7 @@ Problems hit and how they were fixed. Feeds the report's Improvements and Limita
 
 ## Intent comparison (evaluation/eval_intent.py, 60 labelled questions, 6 per intent)
 
-| | rules | embedding (deployed) | hybrid (experiment) |
+| | rules | embedding | hybrid (deployed) |
 |---|---|---|---|
 | accuracy (UNSURE counted wrong) | 66.7% | **70.0%** | 76.7% |
 | accuracy on answered questions | 87.0% | 76.4% | 79.3% |
@@ -42,11 +42,15 @@ Per-class recall: embedding is far better on pit stops (83% vs 33%) and podium p
 use words the rules have no pattern for ("in the pits"); rules are better on constructor performance, qualifying and
 retirements. Both are weakest on race facts (50%).
 
-**Deployed: embedding** (`DEFAULT_METHOD = "embedding"`, chosen by the script's rule: higher accuracy with an UNSURE
-rate of at most 15%). Draft for the report: *We deploy the embedding classifier because it answers more questions
-correctly overall (70.0% vs 66.7%) while asking the user to rephrase far less often (8% vs 23%); the rule classifier
-is more precise when it does answer (87% vs 76%), but it fails on any phrasing outside its keyword lists, which the
-embedding model generalises over.*
+**Deployed: hybrid** (`DEFAULT_METHOD = "hybrid"`). The rules decide whenever one of their patterns matches; the
+embedding classifier is asked only when the rules are unsure. It had the highest accuracy (76.7% on the 60 labelled
+questions) with the lowest UNSURE rate (3.3%), because the two approaches fail on different questions: the rules ask
+to rephrase when no keyword matches, the embedding classifier misroutes. The integration test in the app settled it:
+embedding alone sent complete questions to "please rephrase" ("Who won the German Grand Prix 2019" scored 0.446,
+"How many retirements did Ferrari have in 2022?" fell under the margin), which the rules answer. Out of scope is still
+decided by rule only. The rules and embedding classifiers stay selectable in the app for the comparison.
+Earlier draft (when embedding was deployed): embedding answered more questions correctly than the rules (70.0% vs
+66.7%) and asked to rephrase less often (8% vs 23%), but the rules were more precise when they answered (87% vs 76%).
 
 **Before and after (embedding).** The first version scored 73.3% (84.6% on answered, 13.3% UNSURE) but got only 6 of
 the spec's 10 example questions right: "How many podiums did Leclerc get in 2022?" went to podium prediction, and
@@ -58,10 +62,9 @@ spec examples, but 70.0% on the labelled set: two questions moved the wrong way 
 at Monza since 2010?" and "How many times did Hamilton not finish a race in 2016?" now go to driver performance), and
 the classifier guesses more often instead of asking.
 
-**Hybrid (not deployed).** Rules first, embedding only when the rules are UNSURE: 76.7% with 3.3% UNSURE, better than
-either alone because the two fail on different questions (rules refuse, embedding misroutes). It is reported, not
-deployed, because the spec asks to compare and deploy one of the two approaches, and the thresholds were looked at on
-this same labelled set; the end-to-end test set (40 new questions) gives the unbiased number.
+**Hybrid.** Rules first, embedding only when the rules are UNSURE: 76.7% with 3.3% UNSURE. The thresholds were looked
+at on this same labelled set, so the 100-question holdout and the end-to-end test set (40 new questions) give the
+unbiased numbers.
 
 Limitations to mention: the labelled set, the rules and the embedding examples were all written by the same team,
 which likely flatters both methods; 60 questions is small (one question = 1.7 points). The rules were not tuned on the

@@ -154,4 +154,4 @@ def test_wrong_reply_kinds_are_attributed(perfect_graph, monkeypatch):
     monkeypatch.setattr(sp.backends, "classify", lambda text, method="rules": __import__("dataclasses").replace(
         real(text, method), label="podium_prediction"))                     # every turn misrouted to prediction
     rec = check_qa.check_dialogue(d)
-    assert rec["kinds"] == ["handoff", "handoff"] and rec["stage"] == "intent"
+    assert rec["kinds"] == ["clarify", "clarify"] and rec["stage"] == "intent"   # a prediction asks for the race first

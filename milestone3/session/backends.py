@@ -44,11 +44,11 @@ def predict(entities: Entities, overrides: dict | None = None) -> PredictionResu
 
 
 def answer(question: str, retrieval_result: RetrievalResult, model_id: str, few_shot: bool = True,
-           entities: Entities | None = None) -> LLMAnswer:
+           entities: Entities | None = None, previous: str | None = None) -> LLMAnswer:
     if _stub("llm"):
-        return stubs.answer(question, retrieval_result, model_id, few_shot, entities)
+        return stubs.answer(question, retrieval_result, model_id, few_shot, entities, previous)
     import llm
-    return llm.answer(question, retrieval_result, model_id, few_shot=few_shot, entities=entities)
+    return llm.answer(question, retrieval_result, model_id, few_shot=few_shot, entities=entities, previous=previous)
 
 
 def explain(prediction_result: PredictionResult, model_id: str) -> LLMAnswer:

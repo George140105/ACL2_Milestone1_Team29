@@ -39,7 +39,7 @@ def validate(values: dict, spec: list[dict]) -> list[str]:
         if f["kind"] == "int" and not num.is_integer():
             errors.append(f"{label} must be a whole number from {rng}; got {_fmt(num)}.")
         elif not (f["min"] <= num <= f["max"]):
-            errors.append(f"{label} must be between {rng}; got {_fmt(num)}.")
+            errors.append(f"{label} must be from {rng}; got {_fmt(num)}.")
     return errors
 
 

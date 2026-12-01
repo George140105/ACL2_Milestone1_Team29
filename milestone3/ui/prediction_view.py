@@ -137,8 +137,13 @@ def render(state: SessionState, model_id: str) -> None:
     driver = req.drivers[0]["name"] if req.drivers else None
     race = f"{req.race['year']} {req.race['name']}" if req.race else None
     if driver or race:
-        st.info(f"From the chat: **{driver or 'no driver given'}** at **{race or 'no race given'}**. "
-                "Check the values below, change any of them, then press Predict.")
+        if driver and race:
+            what = f"**{driver}** at the **{race}**"
+        elif driver:
+            what = f"**{driver}**, with no race named, so every value starts at its default"
+        else:
+            what = f"the **{race}**, with no driver named"
+        st.info(f"From the chat: {what}. Check the values below, change any of them, then press Predict.")
     else:
         st.info("Enter the pre-race values below and press Predict. Or ask in the chat, for example "
                 "\"Predict Norris at the 2024 Miami Grand Prix from P3\".")

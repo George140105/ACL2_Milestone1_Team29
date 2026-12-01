@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import streamlit as st
 
+from llm.feature_names import name as feature_label
+from llm.feature_names import value_text
 from session.backends import available_models
-from session.pipeline import Settings, run_turn
+from session.pipeline import SLOT_WORDS, Settings, run_turn
 from session.state import SessionState
 from ui.trace import render_trace
 
@@ -23,7 +25,7 @@ def _slot_text(slot: str, value) -> str | None:
     if slot == "race":
         return f"{value.get('year')} {value.get('name')}"
     if slot == "features":
-        return ", ".join(f"{k} = {v}" for k, v in value.items())
+        return ", ".join(f"{feature_label(k)} = {value_text(k, v)}" for k, v in value.items())
     return str(value)
 
 
@@ -51,7 +53,7 @@ def render_cache(state: SessionState) -> None:
     if not shown:
         st.sidebar.caption("Empty. Ask a question to fill it.")
     if state.pending:
-        st.sidebar.caption(f"Waiting for your answer about: {state.pending.slot}")
+        st.sidebar.caption(f"Waiting for your answer about {SLOT_WORDS.get(state.pending.slot, state.pending.slot)}")
 
 
 def render_sidebar(state: SessionState) -> Settings:
@@ -91,9 +93,22 @@ def render(state: SessionState, settings: Settings) -> None:
     st.caption("Answers come only from the Formula 1 knowledge graph (seasons 1950 to 2024).")
     for item in state.messages:
         render_item(item)
-    text = st.chat_input("Ask about drivers, teams, races, qualifying, pit stops or retirements")
-    if text:
-        run_turn(state, text, settings)
+    # A sent message is answered in the next run, with the input disabled, so a second message cannot interrupt the
+    # first one's answer (Streamlit restarts the script on every new input).
+    queued = st.session_state.get("queued_text")
+    text = st.chat_input("Ask about drivers, teams, races, qualifying, pit stops or retirements",
+                         disabled=queued is not None)
+    if text and queued is None:
+        st.session_state.queued_text = text
+        st.rerun()
+    if queued is not None:
+        with st.chat_message("user"):
+            st.markdown(queued)
+        try:
+            with st.chat_message("assistant"), st.spinner("Looking it up..."):
+                run_turn(state, queued, settings)
+        finally:
+            st.session_state.pop("queued_text", None)
         if state.prediction_request is not None and state.messages[-1]["kind"] == "handoff":
             st.session_state.goto_view = "Prediction"
         st.rerun()

@@ -1,101 +1,101 @@
 text,label,predicted,score,second,margin,names_intent,correct,unsure,ms
-How many points did Charles Leclerc score in 2019?,driver_performance,driver_performance,0.6503,head_to_head,0.126,True,True,False,5556.05
-What is Kimi Raikkonen's career win total?,driver_performance,driver_performance,0.7516,constructor_performance,0.0841,True,True,False,5.56
-How many podiums did Valtteri Bottas get in 2017?,driver_performance,driver_performance,0.7437,head_to_head,0.1069,True,True,False,6.12
-What was Lewis Hamilton's finishing position at the 2020 Turkish Grand Prix?,driver_performance,unsure,0.6747,driver_performance,0.0036,False,False,True,5.8
-How has Fernando Alonso performed at Monaco over his career?,driver_performance,driver_performance,0.7322,constructor_performance,0.0771,True,True,False,5.64
-Was 2021 a good year for Lando Norris?,driver_performance,driver_performance,0.5273,head_to_head,0.0622,False,True,False,5.93
-Tell me how Jenson Button got on during 2009,driver_performance,driver_performance,0.6066,retirements,0.1118,False,True,False,4.67
-Has Esteban Ocon ever stood on the top step?,driver_performance,driver_performance,0.4504,qualifying_grid,0.0458,False,True,False,4.5
-How well does Sergio Perez usually do in Baku?,driver_performance,driver_performance,0.5328,out_of_scope,0.0459,False,True,False,4.43
-what did vettel manage in his last season,driver_performance,unsure,0.3976,driver_performance,0.0087,True,False,True,5.4
-How many points did Mercedes score in 2019?,constructor_performance,constructor_performance,0.6875,driver_performance,0.0677,True,True,False,3.29
-How many races has Williams won in total?,constructor_performance,unsure,0.6829,constructor_performance,0.0068,False,False,True,4.15
-How reliable was Renault in 2005?,constructor_performance,constructor_performance,0.6339,retirements,0.105,True,True,False,4.06
-Which drivers raced for McLaren in 2007?,constructor_performance,constructor_performance,0.7211,race_circuit_facts,0.1068,True,True,False,4.99
-How many wins does Ferrari have at Silverstone?,constructor_performance,constructor_performance,0.7924,race_circuit_facts,0.0917,True,True,False,3.69
-Did Aston Martin's cars keep breaking down in 2023?,constructor_performance,constructor_performance,0.6476,retirements,0.139,False,True,False,3.64
-Who were Red Bull's drivers back in 2014?,constructor_performance,constructor_performance,0.5774,season_history,0.0229,False,True,False,3.09
-How dominant was Mercedes in 2016?,constructor_performance,constructor_performance,0.6451,retirements,0.1143,False,True,False,3.12
-Has Haas ever been on the podium?,constructor_performance,driver_performance,0.692,constructor_performance,0.0465,True,False,False,3.6
-how often did Toro Rosso cars finish races in 2010,constructor_performance,constructor_performance,0.4944,race_circuit_facts,0.0229,False,True,False,3.06
-"Who finished ahead more often, Vettel or Webber at Red Bull?",head_to_head,head_to_head,0.6751,driver_performance,0.1446,True,True,False,3.23
-Compare Alonso and Hamilton's points in 2007,head_to_head,head_to_head,0.6756,constructor_performance,0.0478,True,True,False,3.13
-"Who won more qualifying battles in 2022, Russell or Hamilton?",head_to_head,head_to_head,0.7176,driver_performance,0.1741,True,True,False,3.18
-Compare the careers of Ayrton Senna and Nigel Mansell,head_to_head,head_to_head,0.3658,constructor_performance,0.066,True,True,False,3.11
-"Who scored more points in 2023, Norris or Piastri?",head_to_head,head_to_head,0.5965,driver_performance,0.0665,True,True,False,3.09
-Was Bottas faster than Hamilton on Saturdays when they were teammates?,head_to_head,head_to_head,0.6266,driver_performance,0.1152,True,True,False,3.16
-"Who had the upper hand at Ferrari, Massa or Raikkonen?",head_to_head,unsure,0.6221,constructor_performance,0.0066,False,False,True,3.24
-"Leclerc vs Sainz, who came out on top in 2021?",head_to_head,head_to_head,0.62,podium_prediction,0.0871,True,True,False,3.19
-Did Button beat Hamilton when they were at McLaren together?,head_to_head,unsure,0.5557,constructor_performance,0.0018,True,False,True,3.17
-stack up Prost against Lauda over their careers,head_to_head,head_to_head,0.3744,podium_prediction,0.0922,False,True,False,3.05
-Who won the 2016 Spanish Grand Prix?,race_circuit_facts,race_circuit_facts,0.7699,qualifying_grid,0.177,True,True,False,3.1
-Who was on the podium at the 2022 British Grand Prix?,race_circuit_facts,race_circuit_facts,0.7207,qualifying_grid,0.0385,True,True,False,3.16
-Where is the Interlagos circuit?,race_circuit_facts,race_circuit_facts,0.3467,qualifying_grid,0.0473,True,True,False,2.97
-How many races have been held at Spa-Francorchamps?,race_circuit_facts,race_circuit_facts,0.5792,constructor_performance,0.0301,True,True,False,3.06
-Who has the most wins at Monza?,race_circuit_facts,unsure,0.6022,head_to_head,0.0083,True,False,True,2.99
+How many points did Charles Leclerc score in 2019?,driver_performance,driver_performance,0.6503,head_to_head,0.126,True,True,False,4084.36
+What is Kimi Raikkonen's career win total?,driver_performance,driver_performance,0.7516,constructor_performance,0.0841,True,True,False,6.17
+How many podiums did Valtteri Bottas get in 2017?,driver_performance,driver_performance,0.7437,head_to_head,0.1069,True,True,False,6.1
+What was Lewis Hamilton's finishing position at the 2020 Turkish Grand Prix?,driver_performance,unsure,0.6747,driver_performance,0.0036,False,False,True,5.53
+How has Fernando Alonso performed at Monaco over his career?,driver_performance,driver_performance,0.7322,constructor_performance,0.0771,True,True,False,4.42
+Was 2021 a good year for Lando Norris?,driver_performance,driver_performance,0.5273,head_to_head,0.0622,False,True,False,5.08
+Tell me how Jenson Button got on during 2009,driver_performance,driver_performance,0.6066,retirements,0.1118,False,True,False,3.42
+Has Esteban Ocon ever stood on the top step?,driver_performance,driver_performance,0.4504,qualifying_grid,0.0458,False,True,False,4.27
+How well does Sergio Perez usually do in Baku?,driver_performance,driver_performance,0.5328,out_of_scope,0.0459,False,True,False,3.14
+what did vettel manage in his last season,driver_performance,unsure,0.3976,driver_performance,0.0087,True,False,True,4.66
+How many points did Mercedes score in 2019?,constructor_performance,constructor_performance,0.6875,driver_performance,0.0677,True,True,False,3.16
+How many races has Williams won in total?,constructor_performance,unsure,0.6829,constructor_performance,0.0068,False,False,True,3.09
+How reliable was Renault in 2005?,constructor_performance,constructor_performance,0.6339,retirements,0.105,True,True,False,4.05
+Which drivers raced for McLaren in 2007?,constructor_performance,constructor_performance,0.7211,race_circuit_facts,0.1068,True,True,False,4.14
+How many wins does Ferrari have at Silverstone?,constructor_performance,constructor_performance,0.7924,race_circuit_facts,0.0917,True,True,False,3.05
+Did Aston Martin's cars keep breaking down in 2023?,constructor_performance,constructor_performance,0.6476,retirements,0.139,False,True,False,3.22
+Who were Red Bull's drivers back in 2014?,constructor_performance,constructor_performance,0.5774,season_history,0.0229,False,True,False,3.19
+How dominant was Mercedes in 2016?,constructor_performance,constructor_performance,0.6451,retirements,0.1143,False,True,False,3.13
+Has Haas ever been on the podium?,constructor_performance,driver_performance,0.692,constructor_performance,0.0465,True,False,False,3.06
+how often did Toro Rosso cars finish races in 2010,constructor_performance,constructor_performance,0.4944,race_circuit_facts,0.0229,False,True,False,3.15
+"Who finished ahead more often, Vettel or Webber at Red Bull?",head_to_head,head_to_head,0.6751,driver_performance,0.1446,True,True,False,3.27
+Compare Alonso and Hamilton's points in 2007,head_to_head,head_to_head,0.6756,constructor_performance,0.0478,True,True,False,3.15
+"Who won more qualifying battles in 2022, Russell or Hamilton?",head_to_head,head_to_head,0.7176,driver_performance,0.1741,True,True,False,3.05
+Compare the careers of Ayrton Senna and Nigel Mansell,head_to_head,head_to_head,0.3658,constructor_performance,0.066,True,True,False,3.19
+"Who scored more points in 2023, Norris or Piastri?",head_to_head,head_to_head,0.5965,driver_performance,0.0665,True,True,False,3.24
+Was Bottas faster than Hamilton on Saturdays when they were teammates?,head_to_head,head_to_head,0.6266,driver_performance,0.1152,True,True,False,3.13
+"Who had the upper hand at Ferrari, Massa or Raikkonen?",head_to_head,unsure,0.6221,constructor_performance,0.0066,False,False,True,3.26
+"Leclerc vs Sainz, who came out on top in 2021?",head_to_head,head_to_head,0.62,podium_prediction,0.0871,True,True,False,3.27
+Did Button beat Hamilton when they were at McLaren together?,head_to_head,unsure,0.5557,constructor_performance,0.0018,True,False,True,3.15
+stack up Prost against Lauda over their careers,head_to_head,head_to_head,0.3744,podium_prediction,0.0922,False,True,False,3.17
+Who won the 2016 Spanish Grand Prix?,race_circuit_facts,race_circuit_facts,0.7699,qualifying_grid,0.177,True,True,False,2.97
+Who was on the podium at the 2022 British Grand Prix?,race_circuit_facts,race_circuit_facts,0.7207,qualifying_grid,0.0385,True,True,False,3.18
+Where is the Interlagos circuit?,race_circuit_facts,race_circuit_facts,0.3467,qualifying_grid,0.0473,True,True,False,3.07
+How many races have been held at Spa-Francorchamps?,race_circuit_facts,race_circuit_facts,0.5792,constructor_performance,0.0301,True,True,False,3.07
+Who has the most wins at Monza?,race_circuit_facts,unsure,0.6022,head_to_head,0.0083,True,False,True,3.07
 Which city hosts the Marina Bay circuit?,race_circuit_facts,race_circuit_facts,0.4121,out_of_scope,0.1156,True,True,False,3.07
-Who took the chequered flag first in Bahrain 2014?,race_circuit_facts,race_circuit_facts,0.3747,qualifying_grid,0.018,False,True,False,3.18
-Which driver has been the most successful around Hungaroring?,race_circuit_facts,race_circuit_facts,0.5841,constructor_performance,0.0296,False,True,False,3.12
-Since when has Suzuka been on the calendar?,race_circuit_facts,race_circuit_facts,0.4694,qualifying_grid,0.0525,True,True,False,3.11
+Who took the chequered flag first in Bahrain 2014?,race_circuit_facts,race_circuit_facts,0.3747,qualifying_grid,0.018,False,True,False,3.12
+Which driver has been the most successful around Hungaroring?,race_circuit_facts,race_circuit_facts,0.5841,constructor_performance,0.0296,False,True,False,3.23
+Since when has Suzuka been on the calendar?,race_circuit_facts,race_circuit_facts,0.4694,qualifying_grid,0.0525,True,True,False,3.0
 top three at the 2019 Austrian grand prix,race_circuit_facts,qualifying_grid,0.6654,race_circuit_facts,0.0411,True,False,False,3.08
-Who got pole position at the 2022 Monaco Grand Prix?,qualifying_grid,qualifying_grid,0.7969,race_circuit_facts,0.0401,True,True,False,3.12
-How many poles did Lewis Hamilton take in 2015?,qualifying_grid,unsure,0.5394,head_to_head,0.0062,True,False,True,3.11
-Who gained the most positions at the 2022 Brazilian Grand Prix?,qualifying_grid,race_circuit_facts,0.7616,qualifying_grid,0.023,True,False,False,3.13
-How many times did George Russell make Q3 in 2020?,qualifying_grid,driver_performance,0.527,constructor_performance,0.1037,True,False,False,3.08
-What was the qualifying order at the 2023 Japanese Grand Prix?,qualifying_grid,qualifying_grid,0.6832,race_circuit_facts,0.048,True,True,False,3.15
-Who was quickest on Saturday at Monza 2020?,qualifying_grid,qualifying_grid,0.6053,out_of_scope,0.0577,False,True,False,3.13
-How often did Charles Leclerc start from the front row in 2022?,qualifying_grid,driver_performance,0.5648,qualifying_grid,0.0511,True,False,False,3.25
-Who made the best recovery drive from the back at Hungary 2021?,qualifying_grid,unsure,0.502,constructor_performance,0.0053,False,False,True,3.16
-Did Alex Albon get out of Q1 much in 2021?,qualifying_grid,driver_performance,0.576,head_to_head,0.0657,True,False,False,3.15
-who started first at abu dhabi 2016,qualifying_grid,unsure,0.2701,pit_stops,0.0187,True,False,True,3.08
-What was the fastest pit stop at the 2022 Dutch Grand Prix?,pit_stops,pit_stops,0.8297,race_circuit_facts,0.131,True,True,False,3.15
+Who got pole position at the 2022 Monaco Grand Prix?,qualifying_grid,qualifying_grid,0.7969,race_circuit_facts,0.0401,True,True,False,3.1
+How many poles did Lewis Hamilton take in 2015?,qualifying_grid,unsure,0.5394,head_to_head,0.0062,True,False,True,3.19
+Who gained the most positions at the 2022 Brazilian Grand Prix?,qualifying_grid,race_circuit_facts,0.7616,qualifying_grid,0.023,True,False,False,3.19
+How many times did George Russell make Q3 in 2020?,qualifying_grid,driver_performance,0.527,constructor_performance,0.1037,True,False,False,3.02
+What was the qualifying order at the 2023 Japanese Grand Prix?,qualifying_grid,qualifying_grid,0.6832,race_circuit_facts,0.048,True,True,False,3.14
+Who was quickest on Saturday at Monza 2020?,qualifying_grid,qualifying_grid,0.6053,out_of_scope,0.0577,False,True,False,3.14
+How often did Charles Leclerc start from the front row in 2022?,qualifying_grid,driver_performance,0.5648,qualifying_grid,0.0511,True,False,False,3.19
+Who made the best recovery drive from the back at Hungary 2021?,qualifying_grid,unsure,0.502,constructor_performance,0.0053,False,False,True,3.17
+Did Alex Albon get out of Q1 much in 2021?,qualifying_grid,driver_performance,0.576,head_to_head,0.0657,True,False,False,3.04
+who started first at abu dhabi 2016,qualifying_grid,unsure,0.2701,pit_stops,0.0187,True,False,True,3.09
+What was the fastest pit stop at the 2022 Dutch Grand Prix?,pit_stops,pit_stops,0.8297,race_circuit_facts,0.131,True,True,False,3.22
 How many pit stops did each driver make at the 2021 Hungarian Grand Prix?,pit_stops,pit_stops,0.7885,qualifying_grid,0.0693,True,True,False,3.24
 What was Max Verstappen's average pit stop time in 2022?,pit_stops,pit_stops,0.7624,driver_performance,0.1667,True,True,False,3.21
-Which team had the fastest average pit stop at the 2019 German Grand Prix?,pit_stops,pit_stops,0.7771,qualifying_grid,0.1357,True,True,False,3.08
-How long was Valtteri Bottas's slowest pit stop in 2021?,pit_stops,pit_stops,0.7197,driver_performance,0.1153,True,True,False,3.25
-Which crew turned the car around quickest at Spa 2023?,pit_stops,unsure,0.5966,pit_stops,0.0099,False,False,True,3.18
-How many times did Hamilton come in for tyres at Silverstone 2020?,pit_stops,out_of_scope,0.6043,driver_performance,0.0242,True,False,False,3.23
-Were McLaren's stops slow in 2022?,pit_stops,unsure,0.6761,constructor_performance,0.0008,False,False,True,3.1
-Who spent the least time stationary at the 2018 Italian Grand Prix?,pit_stops,pit_stops,0.7124,qualifying_grid,0.0184,False,True,False,3.12
-how many times did norris box in monaco 2021,pit_stops,unsure,0.4273,driver_performance,0.0065,False,False,True,2.97
-What were the final driver standings in 2016?,season_history,season_history,0.8247,constructor_performance,0.1661,True,True,False,2.95
+Which team had the fastest average pit stop at the 2019 German Grand Prix?,pit_stops,pit_stops,0.7771,qualifying_grid,0.1357,True,True,False,3.28
+How long was Valtteri Bottas's slowest pit stop in 2021?,pit_stops,pit_stops,0.7197,driver_performance,0.1153,True,True,False,3.2
+Which crew turned the car around quickest at Spa 2023?,pit_stops,unsure,0.5966,pit_stops,0.0099,False,False,True,3.2
+How many times did Hamilton come in for tyres at Silverstone 2020?,pit_stops,out_of_scope,0.6043,driver_performance,0.0242,True,False,False,3.09
+Were McLaren's stops slow in 2022?,pit_stops,unsure,0.6761,constructor_performance,0.0008,False,False,True,3.04
+Who spent the least time stationary at the 2018 Italian Grand Prix?,pit_stops,pit_stops,0.7124,qualifying_grid,0.0184,False,True,False,3.17
+how many times did norris box in monaco 2021,pit_stops,unsure,0.4273,driver_performance,0.0065,False,False,True,3.07
+What were the final driver standings in 2016?,season_history,season_history,0.8247,constructor_performance,0.1661,True,True,False,3.15
 How many drivers raced in 2012?,season_history,constructor_performance,0.7243,retirements,0.0395,True,False,False,3.07
-Which drivers changed teams between 2016 and 2017?,season_history,season_history,0.7215,constructor_performance,0.1663,True,True,False,3.13
-What races were on the 2019 calendar?,season_history,season_history,0.6533,qualifying_grid,0.1053,True,True,False,3.03
-Who won the 2010 drivers' championship?,season_history,season_history,0.6873,constructor_performance,0.0249,True,True,False,3.05
-Who moved to a new team ahead of the 2015 season?,season_history,season_history,0.4887,retirements,0.1349,True,True,False,3.13
+Which drivers changed teams between 2016 and 2017?,season_history,season_history,0.7215,constructor_performance,0.1663,True,True,False,3.0
+What races were on the 2019 calendar?,season_history,season_history,0.6533,qualifying_grid,0.1053,True,True,False,3.13
+Who won the 2010 drivers' championship?,season_history,season_history,0.6873,constructor_performance,0.0249,True,True,False,3.02
+Who moved to a new team ahead of the 2015 season?,season_history,season_history,0.4887,retirements,0.1349,True,True,False,3.15
 How many rounds were there in 2005?,season_history,season_history,0.5484,constructor_performance,0.0698,True,True,False,3.07
-Which venues did F1 visit in 2009?,season_history,race_circuit_facts,0.5789,constructor_performance,0.0587,False,False,False,3.06
-Who was the runner-up in the 2008 title fight?,season_history,head_to_head,0.4799,season_history,0.0211,True,False,False,3.07
-how big was the grid in 1990,season_history,unsure,0.298,retirements,0.0869,True,False,True,3.03
-How many times did Kimi Raikkonen retire in 2014?,retirements,retirements,0.7196,driver_performance,0.0819,True,True,False,2.99
-What were the most common causes of retirement in 2015?,retirements,retirements,0.5012,season_history,0.2786,True,True,False,2.99
-How many engine failures did Renault have in 2016?,retirements,unsure,0.6659,constructor_performance,0.013,True,False,True,2.99
-How many cars finished the 2017 Azerbaijan Grand Prix?,retirements,constructor_performance,0.6851,race_circuit_facts,0.0164,False,False,False,2.95
-Why did Charles Leclerc retire from the 2022 Azerbaijan Grand Prix?,retirements,driver_performance,0.6107,qualifying_grid,0.0379,True,False,False,3.08
-How often did Daniel Ricciardo's car let him down in 2018?,retirements,unsure,0.5938,retirements,0.0006,False,False,True,3.15
-What usually ended races early for drivers in 2011?,retirements,season_history,0.6038,retirements,0.0346,False,False,False,3.02
-How many DNFs did Williams have in 2019?,retirements,retirements,0.4287,constructor_performance,0.0282,True,True,False,3.01
-Did many people crash out at Monaco 2011?,retirements,retirements,0.6004,race_circuit_facts,0.0256,True,True,False,3.1
-how many cars made it to the end in singapore 2008,retirements,constructor_performance,0.3273,retirements,0.0357,False,False,False,3.13
-Predict whether Max Verstappen will finish on the podium at the 2024 Spanish Grand Prix,podium_prediction,podium_prediction,0.7465,driver_performance,0.1429,True,True,False,3.31
-What is Lando Norris's podium probability at the 2024 British Grand Prix?,podium_prediction,podium_prediction,0.7191,driver_performance,0.0628,True,True,False,3.3
-Predict Lewis Hamilton at the 2024 Belgian Grand Prix starting from P2,podium_prediction,podium_prediction,0.641,qualifying_grid,0.1048,True,True,False,3.23
-Will Charles Leclerc get a podium at the 2024 Singapore Grand Prix?,podium_prediction,podium_prediction,0.8188,driver_performance,0.1296,True,True,False,3.25
-Estimate Oscar Piastri's chance of a top-three finish at the 2024 Azerbaijan Grand Prix,podium_prediction,podium_prediction,0.6537,driver_performance,0.0582,True,True,False,3.83
-"If Sainz starts fifth in Monza 2024, can he make the podium?",podium_prediction,podium_prediction,0.7694,driver_performance,0.1917,True,True,False,3.23
+Which venues did F1 visit in 2009?,season_history,race_circuit_facts,0.5789,constructor_performance,0.0587,False,False,False,3.11
+Who was the runner-up in the 2008 title fight?,season_history,head_to_head,0.4799,season_history,0.0211,True,False,False,3.12
+how big was the grid in 1990,season_history,unsure,0.298,retirements,0.0869,True,False,True,3.0
+How many times did Kimi Raikkonen retire in 2014?,retirements,retirements,0.7196,driver_performance,0.0819,True,True,False,3.16
+What were the most common causes of retirement in 2015?,retirements,retirements,0.5012,season_history,0.2786,True,True,False,3.14
+How many engine failures did Renault have in 2016?,retirements,unsure,0.6659,constructor_performance,0.013,True,False,True,3.1
+How many cars finished the 2017 Azerbaijan Grand Prix?,retirements,constructor_performance,0.6851,race_circuit_facts,0.0164,False,False,False,3.12
+Why did Charles Leclerc retire from the 2022 Azerbaijan Grand Prix?,retirements,driver_performance,0.6107,qualifying_grid,0.0379,True,False,False,3.23
+How often did Daniel Ricciardo's car let him down in 2018?,retirements,unsure,0.5938,retirements,0.0006,False,False,True,3.21
+What usually ended races early for drivers in 2011?,retirements,season_history,0.6038,retirements,0.0346,False,False,False,3.21
+How many DNFs did Williams have in 2019?,retirements,retirements,0.4287,constructor_performance,0.0282,True,True,False,3.21
+Did many people crash out at Monaco 2011?,retirements,retirements,0.6004,race_circuit_facts,0.0256,True,True,False,3.08
+how many cars made it to the end in singapore 2008,retirements,constructor_performance,0.3273,retirements,0.0357,False,False,False,3.15
+Predict whether Max Verstappen will finish on the podium at the 2024 Spanish Grand Prix,podium_prediction,podium_prediction,0.7465,driver_performance,0.1429,True,True,False,3.19
+What is Lando Norris's podium probability at the 2024 British Grand Prix?,podium_prediction,podium_prediction,0.7191,driver_performance,0.0628,True,True,False,3.25
+Predict Lewis Hamilton at the 2024 Belgian Grand Prix starting from P2,podium_prediction,podium_prediction,0.641,qualifying_grid,0.1048,True,True,False,3.14
+Will Charles Leclerc get a podium at the 2024 Singapore Grand Prix?,podium_prediction,podium_prediction,0.8188,driver_performance,0.1296,True,True,False,3.19
+Estimate Oscar Piastri's chance of a top-three finish at the 2024 Azerbaijan Grand Prix,podium_prediction,podium_prediction,0.6537,driver_performance,0.0582,True,True,False,4.0
+"If Sainz starts fifth in Monza 2024, can he make the podium?",podium_prediction,podium_prediction,0.7694,driver_performance,0.1917,True,True,False,3.19
 Does George Russell have a shot at the rostrum in Las Vegas 2024?,podium_prediction,podium_prediction,0.4955,driver_performance,0.0622,False,True,False,3.26
-What would your model say about Norris in Qatar 2024?,podium_prediction,podium_prediction,0.5023,out_of_scope,0.0358,False,True,False,3.19
-Run the prediction for Perez at the 2024 Japanese Grand Prix,podium_prediction,podium_prediction,0.6349,race_circuit_facts,0.1159,True,True,False,3.15
-chances for alonso top 3 brazil 2024,podium_prediction,podium_prediction,0.7028,constructor_performance,0.1384,True,True,False,3.04
-What's the weather like in Monaco today?,out_of_scope,out_of_scope,0.5405,race_circuit_facts,0.1463,True,True,False,3.11
-How much does Max Verstappen earn?,out_of_scope,out_of_scope,0.5424,out_of_scope,0.0472,True,True,False,3.07
-Who is going to be champion in 2028?,out_of_scope,out_of_scope,0.566,out_of_scope,0.0986,True,True,False,2.97
-What is the fastest lap record at Silverstone?,out_of_scope,out_of_scope,0.6013,race_circuit_facts,0.0015,True,True,False,3.09
-How many people watched the 2023 Las Vegas Grand Prix?,out_of_scope,race_circuit_facts,0.6002,pit_stops,0.017,False,False,False,3.16
-Can you recommend a good restaurant near Monza?,out_of_scope,unsure,0.4548,race_circuit_facts,0.1729,False,False,True,3.18
-Write me a poem about Ayrton Senna,out_of_scope,unsure,0.0897,driver_performance,0.0021,False,False,True,3.04
-Which F1 team has the coolest livery this year?,out_of_scope,unsure,0.5777,constructor_performance,0.0079,True,False,True,3.16
-How do I become a Formula 1 driver?,out_of_scope,unsure,0.3901,race_circuit_facts,0.0001,False,False,True,3.16
-whats the best football team in spain,out_of_scope,unsure,0.3106,race_circuit_facts,0.0454,True,False,True,3.07
+What would your model say about Norris in Qatar 2024?,podium_prediction,podium_prediction,0.5023,out_of_scope,0.0358,False,True,False,3.17
+Run the prediction for Perez at the 2024 Japanese Grand Prix,podium_prediction,podium_prediction,0.6349,race_circuit_facts,0.1159,True,True,False,3.01
+chances for alonso top 3 brazil 2024,podium_prediction,podium_prediction,0.7028,constructor_performance,0.1384,True,True,False,3.14
+What's the weather like in Monaco today?,out_of_scope,out_of_scope,0.5405,race_circuit_facts,0.1463,True,True,False,3.12
+How much does Max Verstappen earn?,out_of_scope,out_of_scope,0.5424,out_of_scope,0.0472,True,True,False,3.14
+Who is going to be champion in 2028?,out_of_scope,out_of_scope,0.566,out_of_scope,0.0986,True,True,False,3.0
+What is the fastest lap record at Silverstone?,out_of_scope,out_of_scope,0.6013,race_circuit_facts,0.0015,True,True,False,3.13
+How many people watched the 2023 Las Vegas Grand Prix?,out_of_scope,race_circuit_facts,0.6002,pit_stops,0.017,False,False,False,3.1
+Can you recommend a good restaurant near Monza?,out_of_scope,unsure,0.4548,race_circuit_facts,0.1729,False,False,True,3.12
+Write me a poem about Ayrton Senna,out_of_scope,out_of_scope,0.0897,driver_performance,0.0021,True,True,False,3.0
+Which F1 team has the coolest livery this year?,out_of_scope,unsure,0.5777,constructor_performance,0.0079,True,False,True,3.19
+How do I become a Formula 1 driver?,out_of_scope,unsure,0.3901,race_circuit_facts,0.0001,False,False,True,3.17
+whats the best football team in spain,out_of_scope,out_of_scope,0.3106,race_circuit_facts,0.0454,True,True,False,3.11

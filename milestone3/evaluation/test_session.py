@@ -6,11 +6,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from contracts import (DRIVER_PERFORMANCE, OUT_OF_SCOPE, PIT_STOPS, PODIUM_PREDICTION, UNSURE, Entities,  # noqa: E402
+from contracts import (DRIVER_PERFORMANCE, OUT_OF_SCOPE, PIT_STOPS, PODIUM_PREDICTION, RACE_CIRCUIT_FACTS, UNSURE,  # noqa: E402
+                       Entities,
                        Extraction, IntentPrediction)
 from session import stubs  # noqa: E402
 from session.state import (ASK_AMBIGUOUS, ASK_REPHRASE, PROCEED, REFUSE, PendingClarification,  # noqa: E402
-                           SessionState, clarifying_question, merge, pick_candidate, resolve_ambiguity)
+                           SessionState, clarifying_question, merge, pick_candidate, refers_back,
+                           resolve_ambiguity)
 
 HAMILTON = {"driverId": 1, "name": "Lewis Hamilton"}
 NORRIS = {"driverId": 846, "name": "Lando Norris"}
@@ -60,9 +62,29 @@ def test_bare_year_reuses_cached_driver():
 
 def test_he_in_2019_new_intent_cue_reuses_cached_driver():
     cache = start_cache()
+    assert refers_back("How many points did he score in 2019?")
     r = merge(cache, DRIVER_PERFORMANCE, ext(["year_from", "year_to"], year_from=2019, year_to=2019),
-              pred(DRIVER_PERFORMANCE))
+              pred(DRIVER_PERFORMANCE), points_back=True)
     assert not r.is_followup and r.entities.drivers == [HAMILTON] and r.entities.year_from == 2019
+
+
+def test_new_complete_question_starts_from_an_empty_cache():
+    # "Who has won the most races at Spa?" after a 2021 question about Mick Schumacher: the season and the driver
+    # must not narrow the new question (the integration test found the stale 2021 season in the Spa query)
+    spa = {"circuitId": 13, "name": "Circuit de Spa-Francorchamps"}
+    cache = Entities(drivers=[HAMILTON], year_from=2021, year_to=2021)
+    assert not refers_back("Who has won the most races at Spa?")
+    r = merge(cache, DRIVER_PERFORMANCE, ext(["circuit"], circuit=spa), pred(RACE_CIRCUIT_FACTS))
+    assert r.action == PROCEED and not r.carried
+    assert r.entities.circuit == spa and r.entities.drivers == [] and r.entities.year_from is None
+    assert {"drivers", "year_from", "year_to", "circuit"} <= r.changed_slots
+
+
+def test_refers_back_words():
+    assert refers_back("Who won there in 2019?") and refers_back("What about that race?")
+    assert refers_back("How did his teammate do?")
+    assert not refers_back("How many races were there in 2010?") and not refers_back("Is there a race in Monaco?")
+    assert not refers_back("Who has won the most races at Monza?")
 
 
 def test_out_of_scope_never_clears_cache():
@@ -130,7 +152,7 @@ def test_spec_followup_chain_with_stubs():
         ("What is the capital of France?", OUT_OF_SCOPE, "Lando Norris", 2019, None),
     ]
     for text, intent, driver, year, before in turns:
-        r = merge(st.cache, st.last_intent, stubs.extract(text), stubs.classify(text))
+        r = merge(st.cache, st.last_intent, stubs.extract(text), stubs.classify(text), points_back=refers_back(text))
         assert r.intent == intent, text
         if r.action == PROCEED:
             st.cache, st.last_intent = r.entities, r.intent
@@ -160,3 +182,15 @@ def test_race_and_circuit_or_season_replace_each_other():
     r2 = merge(r.entities, DRIVER_PERFORMANCE, ext(["year_from", "year_to"], year_from=2020, year_to=2020),
                pred(UNSURE, names_intent=False))
     assert r2.entities.race is None and r2.entities.year_from == 2020
+
+
+def test_cached_season_narrows_an_ambiguous_surname_on_a_follow_up():
+    lewis = {"driverId": 1, "name": "Lewis Hamilton", "first_year": 2007, "last_year": 2024}
+    duncan = {"driverId": 708, "name": "Duncan Hamilton", "first_year": 1951, "last_year": 1953}
+    cache = Entities(drivers=[{"driverId": 3, "name": "Nico Rosberg"}], year_from=2014, year_to=2014)
+    follow = Extraction(entities=Entities(), named_slots={"drivers"}, ambiguous={"drivers": [lewis, duncan]})
+    r = merge(cache, DRIVER_PERFORMANCE, follow, pred(UNSURE, names_intent=False))
+    assert r.action == PROCEED and r.entities.drivers[0]["name"] == "Lewis Hamilton" and r.entities.year_from == 2014
+    # no cached season: still asks
+    r = merge(Entities(), DRIVER_PERFORMANCE, follow, pred(DRIVER_PERFORMANCE))
+    assert r.action == ASK_AMBIGUOUS

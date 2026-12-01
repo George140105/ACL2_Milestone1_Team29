@@ -7,7 +7,7 @@ separate prediction view that scores the saved Milestone 1 model and explains it
 
 | Folder | Owner | Spec section |
 |---|---|---|
-| `preprocessing/` | Member 1 | 1.a intent classification (rules and embedding), 1.b entity extraction |
+| `preprocessing/` | Member 1 | 1.a intent classification (rules, embedding, and the deployed hybrid of the two), 1.b entity extraction |
 | `retrieval/` | Member 2 | 2 question types and the 32 Cypher templates |
 | `prediction/` | Member 2 | 4 podium prediction, SHAP, pre-race graph facts |
 | `llm/` | Member 3 | 3 grounded-answer and explanation prompts, model providers, fallback |
@@ -39,8 +39,13 @@ streamlit run app.py          # opens http://localhost:8501
 - **Chat view**: ask a question; two models chosen in the sidebar answer side by side, each labelled with its model
   id. Every in-domain answer has a retrieval trace (intent, entities, template, Cypher and parameters, raw rows, and
   a subgraph drawing with node and edge tables when the result is a graph). The sidebar shows the entity cache, so a
-  follow-up such as "And in 2020?" visibly reuses the previous driver or team. Ambiguous names ("Hamilton") and
-  races named without a season ("the German Grand Prix") get a clarifying question in the same thread.
+  follow-up such as "And in 2020?" visibly reuses the previous driver or team. A follow-up keeps the cached intent
+  and replaces only the slots it names; a message that names no entity ("And in qualifying?") or points back ("he",
+  "that race") keeps the cache too, while a new, complete question ("Who has won the most races at Spa?") starts from
+  an empty cache so an old season cannot narrow it. Ambiguous names ("Hamilton") and races named without a season
+  ("the German Grand Prix") get a clarifying question in the same thread. The intent classifier is chosen in the
+  sidebar: hybrid (deployed: the rules decide when a pattern matches, the embedding classifier only when the rules
+  are unsure), or either approach alone.
 - **Prediction view**: opened from the chat ("Predict Norris at the 2024 Miami Grand Prix from P3") with the fields
   pre-filled, or filled in by hand. Shows the podium probability, the predicted class at the Milestone 1 threshold
   (0.36), the actual finish when the race is in the data, the SHAP chart and the language-model explanation.
@@ -71,12 +76,16 @@ intent, the entities and a few cue words. A query that returns no rows is report
 Refusal is decided by rule (`preprocessing/intent_rules.py`), never by similarity alone, and a refusal shows no
 retrieval trace:
 
-- anything outside Formula 1 ("What is the capital of France?", restaurants, other sports);
+- anything outside Formula 1 ("What is the capital of France?", restaurants, other sports such as "What is the
+  best football team in Spain?", even when the message names a country with a circuit);
 - Formula 1 questions the graph cannot answer: lap times and fastest laps, tyres and strategy, weather, salaries,
   contracts and budgets, car performance (top speed, fuel), opinions ("greatest driver"), and the future
-  (next season, "who will win", seasons after 2024).
+  (next season, "who will win", seasons after 2024; the refusal then adds that the graph covers 1950 to 2024 and, for a
+  prediction, that a later race can still be entered by hand in the Prediction view).
 
 Sprint-race points are not in the graph, so points totals from 2021 on are Grand Prix points only; answers say so.
+A query that returns no rows gets "The knowledge graph has no data for that question.", plus the template's note on
+where its data starts when it has one (pit stops from 2011, qualifying from 1994).
 
 ## The knowledge graph is unchanged
 
@@ -118,10 +127,10 @@ python evaluation/check_prediction.py        # the explanation cases on the live
 
 | Script | What it measures |
 |---|---|
-| `eval_intent.py` | accuracy, UNSURE rate and confusion matrices for the rule and embedding classifiers |
+| `eval_intent.py` | accuracy, UNSURE rate and confusion matrices for the rule, embedding and hybrid classifiers |
 | `gold.py`, `qa_test_set.jsonl` | 40 questions (4 per intent) and 6 conversations; gold rows recomputed with pandas |
 | `check_qa.py` | each question through the deployed pipeline; failures by stage (intent, entity, query) |
-| `compare_llms.py` | 4 models, prompt v1/v2, zero- vs few-shot: correctness, faithfulness, no-data refusal, explanation fidelity, latency, tokens |
+| `compare_llms.py` | 4 models, prompt v1/v2/v3 (v3 deployed), zero- vs few-shot: correctness, faithfulness, no-data refusal, explanation fidelity, latency, tokens |
 | `qualitative_sheet.py` | fluency (1-5, two raters) and causal-language flags for every model's 40 answers |
 | `error_analysis.py` | first failing stage per question, plus model mistakes on the correct rows |
 

@@ -12,8 +12,8 @@ Writes into evaluation/results/:
 
 Scoring: UNSURE counts as wrong for accuracy (the user has to rephrase), and is also reported on its own.
 Deploy rule: the method with the higher accuracy among those with an UNSURE rate of at most MAX_UNSURE.
-Only rules and embedding (the two approaches the spec compares) can be deployed. "hybrid" (rules first, embedding
-when the rules are unsure) is evaluated and reported as an experiment, never recommended.
+"hybrid" combines the two approaches the spec compares: the rules decide when a pattern matches, the embedding
+classifier only when the rules are unsure. All three are candidates for deployment.
 """
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> dict:
     print(f"  {'ACCURACY':26}" + "".join(f"{all_metrics[m]['accuracy']:>12.1%}" for m in methods))
     print(f"  {'UNSURE rate':26}" + "".join(f"{all_metrics[m]['unsure_rate']:>12.1%}" for m in methods))
     if all(m in all_metrics for m in DEPLOYABLE):
-        print(f"\ndeploy: {best}  (higher accuracy with UNSURE <= {MAX_UNSURE:.0%}; hybrid is not deployable)")
+        print(f"\ndeploy: {best}  (higher accuracy with UNSURE <= {MAX_UNSURE:.0%})")
         if best != DEFAULT_METHOD:
             print(f"  DEFAULT_METHOD in preprocessing/__init__.py is {DEFAULT_METHOD!r}: change it to {best!r}")
     if "style" in df:                                        # holdout: plain wording vs roundabout phrasing

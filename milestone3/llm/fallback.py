@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from contracts import PredictionResult, RetrievalResult
 from llm.feature_names import name as fname
+from llm.prompts import cell
 
 MAX_ROWS = 10
 
@@ -15,7 +16,7 @@ def answer_text(r: RetrievalResult) -> str:
     if not r.rows:
         return "The knowledge graph returned nothing for this question."
     cols = r.columns or list(r.rows[0])
-    lines = ["; ".join(f"{c}: {row.get(c)}" for c in cols) for row in r.rows[:MAX_ROWS]]
+    lines = ["; ".join(f"{c}: {cell(row.get(c))}" for c in cols) for row in r.rows[:MAX_ROWS]]
     more = f" (and {len(r.rows) - MAX_ROWS} more)" if len(r.rows) > MAX_ROWS else ""
     scope = f" Scope: {r.scope}" if r.scope else ""
     return "From the knowledge graph: " + " | ".join(lines) + more + "." + scope

@@ -35,7 +35,7 @@
       "podium_prediction": 1.0,
       "out_of_scope": 0.8333
     },
-    "mean_ms": 3.75
+    "mean_ms": 3.63
   },
   "hybrid": {
     "n": 60,
@@ -54,7 +54,7 @@
       "podium_prediction": 0.8333,
       "out_of_scope": 0.8333
     },
-    "mean_ms": 0.95
+    "mean_ms": 0.96
   },
-  "_deploy": "embedding"
+  "_deploy": "hybrid"
 }

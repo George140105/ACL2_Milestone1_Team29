@@ -184,8 +184,8 @@ def _reading(r: RetrievalResult) -> str:
 
 
 def answer(question: str, retrieval: RetrievalResult, model_id: str, few_shot: bool = True,
-           entities: Entities | None = None) -> LLMAnswer:
-    prompt = f"[stub prompt, few_shot={few_shot}] {question}"
+           entities: Entities | None = None, previous: str | None = None) -> LLMAnswer:
+    prompt = f"[stub prompt, few_shot={few_shot}] {question}" + (f" (follows on from: {previous})" if previous else "")
     if model_id.endswith("-offline"):
         return LLMAnswer(text=_reading(retrieval), model=model_id, prompt=prompt, error=API_ERROR)
     style = "few-shot" if few_shot else "zero-shot"

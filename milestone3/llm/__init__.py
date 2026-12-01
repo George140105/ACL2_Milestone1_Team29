@@ -1,6 +1,6 @@
 """Member 3: language-model layer (spec 3, 4.c).
 
-answer(question, retrieval, model_id, few_shot, entities, version) -> LLMAnswer   grounded answer (prompt v1/v2)
+answer(question, retrieval, model_id, few_shot, entities, version, previous) -> LLMAnswer   grounded answer (v1/v2/v3)
 explain(prediction, model_id) -> LLMAnswer                              plain-language prediction explanation
 Never raises: a missing key, timeout or provider error returns the fallback reading with error=API_ERROR.
 """
@@ -30,8 +30,11 @@ def _call(messages: list[dict], model_id: str, fallback_text: str, max_tokens: i
 
 
 def answer(question: str, retrieval: RetrievalResult, model_id: str, few_shot: bool = True,
-           entities: Entities | None = None, version: str = prompts.PROMPT_VERSION) -> LLMAnswer:
-    msgs = prompts.answer_messages(question, retrieval, entities, few_shot=few_shot, version=version)
+           entities: Entities | None = None, version: str = prompts.PROMPT_VERSION,
+           previous: str | None = None) -> LLMAnswer:
+    """previous: the question a follow-up continues ("And in 2015?" after "How many wins did Rosberg get in 2016?")."""
+    msgs = prompts.answer_messages(question, retrieval, entities, few_shot=few_shot, version=version,
+                                   previous=previous)
     return _call(msgs, model_id, fallback.answer_text(retrieval), max_tokens=300)
 
 

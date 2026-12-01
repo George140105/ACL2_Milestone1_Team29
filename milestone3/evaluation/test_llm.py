@@ -62,7 +62,7 @@ def test_answer_prompt_has_persona_context_and_rules():
     assert "PitWall" in msgs[0]["content"] and "Quote every number exactly" in msgs[0]["content"]
     user = msgs[1]["content"]
     for part in ["Question: How did Leclerc do in 2022?", "driver_performance", "driver(s): Charles Leclerc",
-                 "season: 2022", "sprint-race points", "Charles Leclerc | 2022 | 2022 | 22 | 291.0 | 3 | 11"]:
+                 "season: 2022", "sprint-race points", "Charles Leclerc | 2022 | 2022 | 22 | 291 | 3 | 11"]:
         assert part in user
 
 
@@ -129,7 +129,7 @@ def test_zero_shot_sends_no_examples(fake_chat):
 def test_missing_key_falls_back_to_the_figures(monkeypatch):
     monkeypatch.setattr(config, "GROQ_API_KEY", "")
     a = llm.answer("q", ROWS, models.COMPARED[0])
-    assert a.error == API_ERROR and "Points: 291.0" in a.text and "sprint-race" in a.text
+    assert a.error == API_ERROR and "Points: 291;" in a.text and "sprint-race" in a.text
     assert "MissingKey" in llm.LAST_ERROR
 
 
@@ -183,7 +183,18 @@ def test_prompt_versions_differ_only_in_the_arithmetic_rule():
     v2 = prompts.answer_messages("q", ROWS, few_shot=False, version="v2")[0]["content"]
     assert "margins" in v2 and "margins" not in v1 and "no greeting" in v2 and "greeting" not in v1
     assert v1.replace("do not compute new totals.", "") != v1
-    assert prompts.PROMPT_VERSION == "v2"
+    assert prompts.PROMPT_VERSION == "v3"
+
+
+def test_v3_scope_in_own_words_whole_numbers_and_follow_up_context():
+    v2 = prompts.answer_messages("And in 2015?", ROWS, few_shot=True, version="v2")
+    v3 = prompts.answer_messages("And in 2015?", ROWS, few_shot=True, version="v3",
+                                 previous="How did Leclerc do in 2022?")
+    assert "own words" in v3[0]["content"] and "own words" not in v2[0]["content"]
+    assert "| 291.0 |" in v2[-1]["content"] and "| 291 |" in v3[-1]["content"]          # v1/v2 prompts unchanged
+    assert "95.0" in v2[1]["content"] and "95.0" not in v3[1]["content"]                 # worked examples too
+    assert v3[-1]["content"].startswith("Earlier question (context only, already answered): How did Leclerc do in 2022?")
+    assert not v2[-1]["content"].startswith("Earlier question")                         # only when there is one
 
 
 def test_gemini_key_missing_falls_back_but_groq_still_answers(monkeypatch):

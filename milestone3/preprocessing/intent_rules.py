@@ -101,6 +101,11 @@ OOS_TOPICS = [
     r"\bgreatest\b|\bgoat\b|\bfavou?rite\b|\bover-?rated\b|\bunder-?rated\b|\bmost talented\b",
     r"\bbest (?:f1 )?(?:drivers?|teams?|racers?) (?:ever|of all time|in history)\b|\bbetter driver\b",
     r"\bnext (?:season|year|race|grand prix)\b|\bwho will win\b",
+    # requests for writing rather than facts ("write me a poem about Verstappen")
+    r"\b(?:poems?|poetry|haikus?|limericks?|lyrics|songs?|stor(?:y|ies)|jokes?|essays?|rap)\b|\bwrite (?:me )?an?\b",
+    # other sports: a country or city in the message ("best football team in Spain") must not make it an F1 question
+    r"\b(?:football|soccer|basketball|tennis|cricket|rugby|golf|baseball|hockey|volleyball|handball|boxing|ufc|"
+    r"nba|nfl|nhl|mlb|motogp|nascar|wrc|rally|premier league|la liga|champions league|world cup|olympics?)\b",
 ]
 
 # Tie-break order: more specific intents first.
