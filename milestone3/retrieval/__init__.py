@@ -57,6 +57,8 @@ def missing_for(t: Template, e: Entities) -> list[str]:
 def run_template(template_id: str, entities: Entities, extra: dict | None = None) -> RetrievalResult:
     t = T[template_id]
     params = params_for(entities, extra)
+    if t.season_pair and params["yearFrom"] is not None and params["yearFrom"] == params["yearTo"]:
+        params["yearFrom"] = params["yearTo"] - 1          # "changed teams in 2021" = 2020 -> 2021
     base = dict(intent=t.intent, template_id=t.id, cypher=t.cypher.strip(), params=params, scope=t.scope)
     missing = missing_for(t, entities)
     if missing:

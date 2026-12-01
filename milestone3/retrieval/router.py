@@ -14,7 +14,7 @@ returned, and run() then reports its missing slots so the app can ask for them.
                              "most wins" -> circuit_winners, else circuit_races
     qualifying_grid          race: "gain/places" -> grid_gains, else pole_sitter;
                              driver+season(s): "Q3" -> q3_appearances, else driver_poles
-    pit_stops                race: "fastest/quickest" -> fastest_in_race, "team" -> team_avg_in_race,
+    pit_stops                race: "team" -> team_avg_in_race, "fastest/quickest" -> fastest_in_race,
                              else stops_per_driver; driver+season(s) -> driver_avg_time
     season_history           two seasons or "changed/switched teams" -> team_changes; "how many drivers" ->
                              driver_count; "calendar/races/rounds" -> calendar; else standings
@@ -86,10 +86,10 @@ def select(intent: str, e: Entities, question: str = "") -> str:
 
     if intent == "pit_stops":
         if race:
-            if _has(q, r"fastest|quickest|shortest"):
-                return "pit_stops.fastest_in_race"
             if _has(q, r"\bteams?\b|constructor"):
                 return "pit_stops.team_avg_in_race"
+            if _has(q, r"fastest|quickest|shortest"):
+                return "pit_stops.fastest_in_race"
             return "pit_stops.stops_per_driver"
         return "pit_stops.driver_avg_time"
 

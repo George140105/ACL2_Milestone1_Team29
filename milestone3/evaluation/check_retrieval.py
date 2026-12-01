@@ -45,9 +45,11 @@ def check(kind, q, intent, ents, expected_template, expected):
         if kind == "empty":
             ok = ok and not r.rows
         if expected and r.rows:
-            diffs = {k: (r.rows[0].get(k), v) for k, v in expected.items() if not close(r.rows[0].get(k), v)}
+            diffs = {k: (r.rows[0].get(k), v) for k, v in expected.items() if k != "_rows" and not close(r.rows[0].get(k), v)}
+            if "_rows" in expected and len(r.rows) != expected["_rows"]:
+                diffs["_rows"] = (len(r.rows), expected["_rows"])
             ok = ok and not diffs
-            log("  M2 match" if not diffs else f"  MISMATCH (got, expected): {diffs}")
+            log("  expected values match" if not diffs else f"  MISMATCH (got, expected): {diffs}")
         elif expected:
             ok = False
             log("  MISMATCH: no rows")
