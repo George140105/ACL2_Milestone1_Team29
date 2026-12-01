@@ -6,6 +6,7 @@
   its unique id, so re-running it does not create duplicates.
 - `queries.txt`: the five verification queries.
 - `check_kg.py`: helper that runs the queries and some property-type checks and writes `check_output.txt`.
+- `check_output.txt`: its output on the loaded graph (also used as mock retrieval rows in Milestone 3).
 - `config.example.txt`: template for the Neo4j credentials.
 - `*.csv`: the nine source tables.
 

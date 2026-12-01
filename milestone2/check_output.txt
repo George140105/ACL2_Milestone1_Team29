@@ -1,0 +1,194 @@
+NODES 51113  RELS 163510
+
+== Property types (valueType, counts) ==
+Driver.driverId: [{'t': 'INTEGER NOT NULL', 'c': 861}]  absent=0
+Driver.number: [{'t': 'INTEGER NOT NULL', 'c': 59}]  absent=802
+Driver.dob: [{'t': 'DATE NOT NULL', 'c': 861}]  absent=0
+Driver.forename: [{'t': 'STRING NOT NULL', 'c': 861}]  absent=0
+Circuit.circuitId: [{'t': 'INTEGER NOT NULL', 'c': 77}]  absent=0
+Circuit.lat: [{'t': 'FLOAT NOT NULL', 'c': 77}]  absent=0
+Circuit.lng: [{'t': 'FLOAT NOT NULL', 'c': 77}]  absent=0
+Circuit.alt: [{'t': 'INTEGER NOT NULL', 'c': 77}]  absent=0
+Race.raceId: [{'t': 'INTEGER NOT NULL', 'c': 1125}]  absent=0
+Race.year: [{'t': 'INTEGER NOT NULL', 'c': 1125}]  absent=0
+Race.round: [{'t': 'INTEGER NOT NULL', 'c': 1125}]  absent=0
+Race.date: [{'t': 'DATE NOT NULL', 'c': 1125}]  absent=0
+Race.time: [{'t': 'STRING NOT NULL', 'c': 394}]  absent=731
+Result.resultId: [{'t': 'INTEGER NOT NULL', 'c': 26759}]  absent=0
+Result.grid: [{'t': 'INTEGER NOT NULL', 'c': 26759}]  absent=0
+Result.position: [{'t': 'INTEGER NOT NULL', 'c': 15806}]  absent=10953
+Result.positionOrder: [{'t': 'INTEGER NOT NULL', 'c': 26759}]  absent=0
+Result.points: [{'t': 'FLOAT NOT NULL', 'c': 26759}]  absent=0
+Result.milliseconds: [{'t': 'INTEGER NOT NULL', 'c': 7680}]  absent=19079
+Result.fastestLap: [{'t': 'INTEGER NOT NULL', 'c': 8252}]  absent=18507
+Result.rank: [{'t': 'INTEGER NOT NULL', 'c': 8510}]  absent=18249
+Result.fastestLapTime: [{'t': 'STRING NOT NULL', 'c': 8252}]  absent=18507
+Result.fastestLapSpeed: [{'t': 'FLOAT NOT NULL', 'c': 8252}]  absent=18507
+Qualifying.qualifyId: [{'t': 'INTEGER NOT NULL', 'c': 10494}]  absent=0
+Qualifying.number: [{'t': 'INTEGER NOT NULL', 'c': 10494}]  absent=0
+Qualifying.position: [{'t': 'INTEGER NOT NULL', 'c': 10494}]  absent=0
+Qualifying.q1: [{'t': 'STRING NOT NULL', 'c': 10338}]  absent=156
+Qualifying.q2: [{'t': 'STRING NOT NULL', 'c': 5847}]  absent=4647
+Qualifying.q3: [{'t': 'STRING NOT NULL', 'c': 3629}]  absent=6865
+PitStop.eventId: [{'t': 'STRING NOT NULL', 'c': 11371}]  absent=0
+PitStop.stop: [{'t': 'INTEGER NOT NULL', 'c': 11371}]  absent=0
+PitStop.lap: [{'t': 'INTEGER NOT NULL', 'c': 11371}]  absent=0
+PitStop.duration: [{'t': 'STRING NOT NULL', 'c': 11371}]  absent=0
+PitStop.milliseconds: [{'t': 'INTEGER NOT NULL', 'c': 11371}]  absent=0
+Season.year: [{'t': 'INTEGER NOT NULL', 'c': 75}]  absent=0
+Properties holding '\N' or '': 0
+
+== Query 1 ==
+Driver | Points | Wins
+Max Verstappen | 388.5 | 10
+Lewis Hamilton | 385.5 | 8
+Valtteri Bottas | 219.0 | 1
+Sergio Pérez | 190.0 | 1
+Carlos Sainz | 163.5 | 0
+Lando Norris | 160.0 | 0
+Charles Leclerc | 159.0 | 0
+Daniel Ricciardo | 114.0 | 1
+Pierre Gasly | 110.0 | 0
+Fernando Alonso | 81.0 | 0
+Esteban Ocon | 74.0 | 1
+Sebastian Vettel | 43.0 | 0
+Lance Stroll | 34.0 | 0
+Yuki Tsunoda | 32.0 | 0
+George Russell | 16.0 | 0
+Kimi Räikkönen | 10.0 | 0
+Nicholas Latifi | 7.0 | 0
+Antonio Giovinazzi | 3.0 | 0
+Mick Schumacher | 0.0 | 0
+Nikita Mazepin | 0.0 | 0
+Robert Kubica | 0.0 | 0
+
+== Query 2 ==
+Constructor | Entries | Classified | Reliability
+Mercedes | 320 | 298 | 0.93125
+Alfa Romeo | 120 | 109 | 0.9083333333333333
+Ferrari | 320 | 277 | 0.865625
+Force India | 200 | 169 | 0.845
+Williams | 320 | 266 | 0.83125
+Red Bull | 320 | 263 | 0.821875
+McLaren | 320 | 248 | 0.775
+Haas F1 Team | 244 | 188 | 0.7704918032786885
+Renault | 200 | 151 | 0.755
+Sauber | 200 | 149 | 0.745
+Toro Rosso | 242 | 180 | 0.743801652892562
+
+== Query 3 ==
+Constructor | Shared_Races | Hamilton_Ahead | Bottas_Ahead
+Mercedes | 100 | 75 | 25
+
+== Query 4 ==
+Driver | Starts | Avg_Finish | Wins
+Ayrton Senna | 10 | 3.8 | 6
+Lewis Hamilton | 13 | 4.0 | 3
+Phil Hill | 5 | 4.2 | 0
+Jody Scheckter | 7 | 4.285714285714286 | 2
+Lorenzo Bandini | 5 | 4.8 | 0
+Jochen Mass | 5 | 5.0 | 0
+Keke Rosberg | 5 | 5.2 | 1
+Jackie Stewart | 8 | 5.25 | 3
+Sebastian Vettel | 12 | 5.25 | 2
+Alain Prost | 13 | 6.230769230769231 | 4
+Eddie Irvine | 8 | 6.5 | 0
+Stirling Moss | 7 | 6.571428571428571 | 3
+Graham Hill | 17 | 6.764705882352941 | 5
+Richie Ginther | 7 | 7.0 | 0
+Emerson Fittipaldi | 10 | 7.2 | 0
+Daniel Ricciardo | 8 | 7.25 | 1
+Patrick Depailler | 7 | 7.285714285714286 | 1
+Jo Bonnier | 9 | 7.333333333333333 | 0
+Didier Pironi | 5 | 7.4 | 0
+Bruce McLaren | 12 | 7.416666666666667 | 1
+Fernando Alonso | 16 | 7.4375 | 2
+Nico Rosberg | 11 | 7.545454545454546 | 3
+Pedro Rodríguez | 5 | 7.8 | 0
+Carlos Sainz | 5 | 8.0 | 0
+Wolfgang von Trips | 5 | 8.0 | 0
+Jim Clark | 6 | 8.166666666666666 | 0
+Michael Schumacher | 18 | 8.277777777777779 | 5
+Denny Hulme | 10 | 8.3 | 1
+Juan Pablo Montoya | 6 | 8.333333333333334 | 1
+Jonathan Palmer | 5 | 8.4 | 0
+Ronnie Peterson | 9 | 8.555555555555555 | 1
+Mika Salo | 7 | 8.571428571428571 | 0
+Martin Brundle | 9 | 8.666666666666666 | 0
+Jacques Laffite | 11 | 8.818181818181818 | 0
+Tony Brooks | 6 | 8.833333333333334 | 0
+Jo Siffert | 9 | 8.88888888888889 | 0
+Mark Webber | 12 | 8.916666666666666 | 2
+Rubens Barrichello | 19 | 8.947368421052632 | 0
+Robert Kubica | 5 | 9.0 | 0
+Maurice Trintignant | 11 | 9.090909090909092 | 2
+Felipe Massa | 15 | 9.333333333333334 | 0
+Elio de Angelis | 7 | 9.428571428571429 | 0
+Valtteri Bottas | 7 | 9.428571428571429 | 0
+Nick Heidfeld | 11 | 9.454545454545455 | 0
+Jean Alesi | 12 | 9.5 | 0
+Niki Lauda | 11 | 9.545454545454545 | 2
+Giancarlo Fisichella | 14 | 9.571428571428571 | 0
+John Watson | 8 | 9.625 | 0
+Carlos Reutemann | 9 | 9.666666666666666 | 1
+Jack Brabham | 14 | 9.714285714285714 | 1
+Kimi Räikkönen | 17 | 9.764705882352942 | 1
+John Surtees | 12 | 9.833333333333334 | 0
+Michele Alboreto | 13 | 9.923076923076923 | 0
+Jacky Ickx | 9 | 10.11111111111111 | 0
+Ralf Schumacher | 11 | 10.272727272727273 | 0
+Gerhard Berger | 12 | 10.333333333333334 | 0
+Max Verstappen | 5 | 10.8 | 0
+Olivier Panis | 10 | 10.9 | 1
+Jenson Button | 17 | 11.117647058823529 | 1
+Chris Amon | 7 | 11.142857142857142 | 0
+Dan Gurney | 7 | 11.142857142857142 | 0
+Harry Schell | 6 | 11.142857142857142 | 0
+Heinz-Harald Frentzen | 8 | 11.25 | 0
+Jacques Villeneuve | 10 | 11.3 | 0
+David Coulthard | 14 | 11.428571428571429 | 2
+Riccardo Patrese | 17 | 11.470588235294118 | 1
+Nigel Mansell | 12 | 11.5 | 0
+Johnny Herbert | 10 | 11.7 | 0
+Jean-Pierre Beltoise | 7 | 11.714285714285714 | 1
+Jarno Trulli | 15 | 11.733333333333333 | 1
+Nico Hülkenberg | 9 | 11.777777777777779 | 0
+Thierry Boutsen | 9 | 11.777777777777779 | 0
+Patrick Tambay | 6 | 11.833333333333334 | 0
+Jean-Pierre Jarier | 8 | 11.875 | 0
+Jyrki Järvilehto | 5 | 12.2 | 0
+Adrian Sutil | 7 | 12.428571428571429 | 0
+Damon Hill | 7 | 12.571428571428571 | 0
+Mario Andretti | 6 | 12.666666666666666 | 0
+Alan Jones | 8 | 12.75 | 0
+Mika Häkkinen | 10 | 12.8 | 1
+Daniil Kvyat | 5 | 12.8 | 0
+Mike Hailwood | 5 | 12.8 | 0
+Nelson Piquet | 13 | 12.846153846153847 | 0
+René Arnoux | 10 | 13.0 | 0
+Kevin Magnussen | 5 | 13.2 | 0
+Sergio Pérez | 9 | 13.222222222222221 | 0
+Derek Warwick | 8 | 13.25 | 0
+Clay Regazzoni | 7 | 13.285714285714286 | 0
+Heikki Kovalainen | 6 | 13.333333333333334 | 0
+Pedro Diniz | 6 | 13.333333333333334 | 0
+Romain Grosjean | 8 | 13.375 | 0
+Eddie Cheever | 7 | 13.571428571428571 | 0
+Marcus Ericsson | 5 | 13.6 | 0
+Ivan Capelli | 6 | 13.666666666666666 | 0
+Andrea de Cesaris | 13 | 14.0 | 0
+Carlos Pace | 5 | 14.4 | 0
+Hans-Joachim Stuck | 5 | 14.4 | 0
+Philippe Alliot | 5 | 14.4 | 0
+Vitantonio Liuzzi | 5 | 14.4 | 0
+James Hunt | 7 | 14.428571428571429 | 0
+Jos Verstappen | 6 | 14.833333333333334 | 0
+Timo Glock | 5 | 16.0 | 0
+Ukyo Katayama | 5 | 16.8 | 0
+Pedro de la Rosa | 6 | 18.833333333333332 | 0
+Stefano Modena | 5 | 19.2 | 0
+Pierluigi Martini | 6 | 19.333333333333332 | 0
+
+== Query 5 ==
+Drivers_Changed | Drivers
+6 | ['Esteban Ocon', 'Sergio Pérez', 'Daniel Ricciardo', 'Carlos Sainz', 'Lance Stroll', 'Sebastian Vettel']
