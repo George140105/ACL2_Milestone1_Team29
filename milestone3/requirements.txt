@@ -10,3 +10,9 @@ neo4j>=5.20
 streamlit>=1.40
 matplotlib>=3.8          # SHAP plot in the prediction view
 python-dotenv>=1.0
+
+# Member 1: preprocessing (entity typo matching, embedding intent classifier)
+rapidfuzz>=3.6
+sentence-transformers>=3.0
+pytest>=8.0
+matplotlib>=3.8
