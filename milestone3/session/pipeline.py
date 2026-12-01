@@ -147,7 +147,7 @@ def _process(state: SessionState, text: str, settings: Settings, extraction: Ext
         _log(state, log_text, "prediction_handoff", m.intent, pred, m.is_followup, m.entities)
         return
 
-    r = backends.run_retrieval(m.intent, m.entities)
+    r = backends.run_retrieval(m.intent, m.entities, text)
     trace = _trace(pred, m.entities, r, m.is_followup)
     if r.missing_slots:
         slot = r.missing_slots[0]

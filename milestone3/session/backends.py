@@ -29,11 +29,11 @@ def extract(text: str) -> Extraction:
     return preprocessing.extract(text)
 
 
-def run_retrieval(intent: str, entities: Entities) -> RetrievalResult:
+def run_retrieval(intent: str, entities: Entities, question: str = "") -> RetrievalResult:
     if _stub("retrieval"):
-        return stubs.run_retrieval(intent, entities)
+        return stubs.run_retrieval(intent, entities, question)
     import retrieval
-    return retrieval.run(intent, entities)
+    return retrieval.run(intent, entities, question)
 
 
 def predict(entities: Entities, overrides: dict | None = None) -> PredictionResult:

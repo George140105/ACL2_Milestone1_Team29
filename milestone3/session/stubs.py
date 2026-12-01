@@ -118,7 +118,7 @@ _REQUIRED = {DRIVER_PERFORMANCE: ["drivers"], HEAD_TO_HEAD: ["drivers"], CONSTRU
              SEASON_HISTORY: ["year_from"]}
 
 
-def run_retrieval(intent: str, entities: Entities) -> RetrievalResult:
+def run_retrieval(intent: str, entities: Entities, question: str = "") -> RetrievalResult:
     params = {k: v for k, v in entities.to_dict().items() if v not in (None, [], {})}
     missing = [s for s in _REQUIRED.get(intent, []) if not getattr(entities, s)]
     base = dict(intent=intent, template_id=f"{intent}.stub", params=params, scope=STUB_SCOPE,
