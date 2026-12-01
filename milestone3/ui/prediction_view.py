@@ -15,7 +15,7 @@ import streamlit as st
 from contracts import Entities
 from session import backends
 from session.state import SessionState
-from session.validation import validate
+from session.validation import extrapolation_warnings, validate
 
 SOURCE_TEXT = {"data": "from the data for this race", "default": "default (training median)", "chat": "from your message"}
 
@@ -53,9 +53,12 @@ def _input(f: dict) -> None:
     rng = f"Valid range: {f['min']:g} to {f['max']:g}{unit}."
     helptext = f"{f.get('help', '')} {rng}".strip()
     key = _key(f["name"])
+    if f.get("optional"):
+        helptext += " May be left empty."
     if f["kind"] == "bool":
-        st.radio(f["label"], [0, 1], format_func=lambda v: "Yes" if v == 1 else "No", horizontal=True,
-                 key=key, help=helptext)
+        options = [None, 0, 1] if f.get("optional") else [0, 1]
+        st.radio(f["label"], options, format_func=lambda v: {None: "Unknown", 0: "No", 1: "Yes"}[v],
+                 horizontal=True, key=key, help=helptext)
     elif f["kind"] == "int":
         st.number_input(f"{f['label']}{unit}", step=1, format="%d", key=key, help=helptext)
     else:
@@ -71,13 +74,18 @@ def _input(f: dict) -> None:
 
 
 def _shap_chart(result, labels: dict):
-    """Horizontal bars of the local SHAP contributions, in percentage points, largest at the top."""
-    import matplotlib.pyplot as plt
+    """Horizontal bars of the local SHAP contributions, in percentage points, largest at the top.
+
+    Built as a plain matplotlib Figure (no pyplot): Streamlit runs the script outside the main thread, where
+    pyplot's GUI backends (for example the macOS one) refuse to create figures.
+    """
+    from matplotlib.figure import Figure
     items = sorted(result.shap_top, key=lambda s: abs(s["contribution"]))
-    names = [f"{labels.get(s['feature'], s['feature'])} = {s['value']:g}" if isinstance(s["value"], (int, float))
-             else labels.get(s["feature"], s["feature"]) for s in items]
+    names = [f"{labels.get(s['feature'], s['feature'])} = {s['value']:.3g}" if isinstance(s["value"], (int, float))
+             else f"{labels.get(s['feature'], s['feature'])} (empty)" for s in items]
     pp = [100 * s["contribution"] for s in items]
-    fig, ax = plt.subplots(figsize=(6, 0.55 * len(items) + 1.1))
+    fig = Figure(figsize=(6, 0.55 * len(items) + 1.1))
+    ax = fig.subplots()
     ax.barh(names, pp, color=["#2563eb" if v >= 0 else "#dc2626" for v in pp])
     ax.axvline(0, color="#6b7280", linewidth=0.8)
     for y, v in enumerate(pp):
@@ -150,6 +158,8 @@ def render(state: SessionState, model_id: str) -> None:
     if st.button("Predict", type="primary", key="predict"):
         values = {f["name"]: st.session_state.get(_key(f["name"])) for f in spec if not f.get("derived")}
         errors = validate(values, spec)
+        for w in ([] if errors else extrapolation_warnings(values, spec)):
+            st.warning(w)
         if errors:
             state.prediction_result, state.prediction_explanation = None, None
             for e in errors:

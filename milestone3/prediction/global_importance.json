@@ -1,0 +1,117 @@
+{
+ "source": "Milestone 1 random forest (attempt A4), mean |SHAP| on the 775 validation rows (2020-2021), missing-value flags added to their feature; recomputed with the same TreeExplainer setup and identical to the Milestone 1 Section 6.3 table.",
+ "importance": [
+  {
+   "feature": "grid_clean",
+   "share": 0.17
+  },
+  {
+   "feature": "qual_pos",
+   "share": 0.124
+  },
+  {
+   "feature": "q3_gap_pct",
+   "share": 0.083
+  },
+  {
+   "feature": "drv_podium_rate_20",
+   "share": 0.08
+  },
+  {
+   "feature": "drv_standing_pos_before",
+   "share": 0.068
+  },
+  {
+   "feature": "drv_points_share_before",
+   "share": 0.061
+  },
+  {
+   "feature": "drv_podium_rate_5",
+   "share": 0.056
+  },
+  {
+   "feature": "con_points_share_before",
+   "share": 0.055
+  },
+  {
+   "feature": "con_podium_rate_5",
+   "share": 0.051
+  },
+  {
+   "feature": "q2_gap_pct",
+   "share": 0.041
+  },
+  {
+   "feature": "con_podium_rate_20",
+   "share": 0.037
+  },
+  {
+   "feature": "con_avg_finish_5",
+   "share": 0.036
+  },
+  {
+   "feature": "drv_avg_finish_5",
+   "share": 0.029
+  },
+  {
+   "feature": "q1_gap_pct",
+   "share": 0.025
+  },
+  {
+   "feature": "con_standing_pos_before",
+   "share": 0.025
+  },
+  {
+   "feature": "drv_wins_before",
+   "share": 0.021
+  },
+  {
+   "feature": "reached_q3",
+   "share": 0.012
+  },
+  {
+   "feature": "drv_circuit_podium_rate_prior",
+   "share": 0.009
+  },
+  {
+   "feature": "drv_starts_prior",
+   "share": 0.004
+  },
+  {
+   "feature": "drv_circuit_starts_prior",
+   "share": 0.003
+  },
+  {
+   "feature": "reached_q2",
+   "share": 0.003
+  },
+  {
+   "feature": "era_2003_08",
+   "share": 0.002
+  },
+  {
+   "feature": "era_2009_13",
+   "share": 0.002
+  },
+  {
+   "feature": "con_mech_rate_20",
+   "share": 0.001
+  },
+  {
+   "feature": "season_opener",
+   "share": 0.001
+  },
+  {
+   "feature": "grid_minus_qual",
+   "share": 0.0
+  },
+  {
+   "feature": "qual_missing",
+   "share": 0.0
+  },
+  {
+   "feature": "pit_lane_start",
+   "share": 0.0
+  }
+ ]
+}

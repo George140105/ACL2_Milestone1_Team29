@@ -1,0 +1,23 @@
+{
+ "description": "Driver-and-race explanation cases for spec section 6 (at least 5, with a predicted podium and a predicted non-podium). Probabilities are the Milestone 1 random forest's (test_predictions.csv, column p_A4) unless the case overrides inputs.",
+ "cases": [
+  {"id": "podium-correct", "question": "Predict Verstappen at the 2024 Japanese Grand Prix",
+   "driverId": 830, "driver": "Max Verstappen", "raceId": 1124, "race": "2024 Japanese Grand Prix", "overrides": {},
+   "expected": {"predicted_podium": true, "probability": 0.826, "actual_finish": 1}},
+  {"id": "non-podium-correct", "question": "Will Alonso finish on the podium at the 2024 Abu Dhabi Grand Prix?",
+   "driverId": 4, "driver": "Fernando Alonso", "raceId": 1144, "race": "2024 Abu Dhabi Grand Prix", "overrides": {},
+   "expected": {"predicted_podium": false, "probability": 0.084, "actual_finish": 9}},
+  {"id": "false-podium", "question": "Predict Piastri at the 2024 Abu Dhabi Grand Prix",
+   "driverId": 857, "driver": "Oscar Piastri", "raceId": 1144, "race": "2024 Abu Dhabi Grand Prix", "overrides": {},
+   "expected": {"predicted_podium": true, "probability": 0.598, "actual_finish": 10}},
+  {"id": "missed-podium", "question": "Predict Hamilton at the 2024 Las Vegas Grand Prix",
+   "driverId": 1, "driver": "Lewis Hamilton", "raceId": 1142, "race": "2024 Las Vegas Grand Prix", "overrides": {},
+   "expected": {"predicted_podium": false, "probability": 0.164, "actual_finish": 2}},
+  {"id": "chat-stated-value", "question": "Predict Norris at the 2024 Miami Grand Prix from P3",
+   "driverId": 846, "driver": "Lando Norris", "raceId": 1126, "race": "2024 Miami Grand Prix", "overrides": {"grid_clean": 3},
+   "expected": {"actual_finish": 1}},
+  {"id": "manual-defaults", "question": "(manual entry: only grid 1 and qualifying position 1, everything else default)",
+   "driverId": null, "driver": null, "raceId": null, "race": null, "overrides": {"grid_clean": 1, "qual_pos": 1},
+   "expected": {"actual_finish": null}}
+ ]
+}
