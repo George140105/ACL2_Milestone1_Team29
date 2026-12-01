@@ -3,6 +3,7 @@
 Run from milestone3/:
     python -m evaluation.eval_intent                      # both methods
     python -m evaluation.eval_intent --methods rules      # only the rule classifier (no model download)
+    python -m evaluation.eval_intent --data holdout       # the 100-question holdout set -> results/holdout/
 
 Writes into evaluation/results/:
     intent_metrics.json                 accuracy, accuracy on answered questions, UNSURE rate, per-class recall, latency
@@ -31,6 +32,7 @@ from contracts import INTENTS, UNSURE  # noqa: E402
 from preprocessing import DEFAULT_METHOD, DEPLOYABLE, classify, extract  # noqa: E402
 
 LABELLED = ROOT / "evaluation" / "intent_labelled.csv"
+HOLDOUT = ROOT / "evaluation" / "intent_holdout.csv"
 RESULTS = ROOT / "evaluation" / "results"
 MAX_UNSURE = 0.15
 METHODS = ["rules", "embedding", "hybrid"]
@@ -108,19 +110,22 @@ def recommend(all_metrics: dict) -> str | None:
 def main(argv: list[str] | None = None) -> dict:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    ap.add_argument("--data", choices=["labelled", "holdout"], default="labelled",
+                    help="holdout: evaluation/intent_holdout.csv, a second set written after the first comparison")
     args = ap.parse_args(argv)
 
-    df = load_labelled()
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    metrics_path = RESULTS / "intent_metrics.json"
+    out = RESULTS if args.data == "labelled" else RESULTS / "holdout"
+    df = load_labelled(LABELLED if args.data == "labelled" else HOLDOUT)
+    out.mkdir(parents=True, exist_ok=True)
+    metrics_path = out / "intent_metrics.json"
     all_metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
     all_metrics = {m: v for m, v in all_metrics.items() if m in METHODS}
 
     for method in args.methods:
         p, metrics = evaluate(df, method)
         all_metrics[method] = metrics
-        p.to_csv(RESULTS / f"intent_predictions_{method}.csv", index=False)
-        plot_confusion(p, method, RESULTS / f"intent_confusion_{method}.png")
+        p.to_csv(out / f"intent_predictions_{method}.csv", index=False)
+        plot_confusion(p, method, out / f"intent_confusion_{method}.png")
         wrong = p[~p.correct]
         print(f"\n== {method}: accuracy {metrics['accuracy']:.1%}, on answered {metrics['answered_accuracy']:.1%}, "
               f"UNSURE {metrics['unsure_rate']:.1%}, {metrics['mean_ms']} ms per question")
@@ -142,7 +147,15 @@ def main(argv: list[str] | None = None) -> dict:
         print(f"\ndeploy: {best}  (higher accuracy with UNSURE <= {MAX_UNSURE:.0%}; hybrid is not deployable)")
         if best != DEFAULT_METHOD:
             print(f"  DEFAULT_METHOD in preprocessing/__init__.py is {DEFAULT_METHOD!r}: change it to {best!r}")
-    print(f"results written to {RESULTS}")
+    if "style" in df:                                        # holdout: plain wording vs roundabout phrasing
+        print("\naccuracy by question style")
+        for style, g in df.groupby("style"):
+            accs = []
+            for m in methods:
+                pm = pd.read_csv(out / f"intent_predictions_{m}.csv").loc[g.index]
+                accs.append(f"{pm.correct.mean():>12.1%}")
+            print(f"  {style:26}" + "".join(accs))
+    print(f"results written to {out}")
     return all_metrics
 
 

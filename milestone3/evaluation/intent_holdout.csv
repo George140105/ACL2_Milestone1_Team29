@@ -1,0 +1,101 @@
+text,label,style
+"How many points did Charles Leclerc score in 2019?",driver_performance,plain
+"What is Kimi Raikkonen's career win total?",driver_performance,plain
+"How many podiums did Valtteri Bottas get in 2017?",driver_performance,plain
+"What was Lewis Hamilton's finishing position at the 2020 Turkish Grand Prix?",driver_performance,plain
+"How has Fernando Alonso performed at Monaco over his career?",driver_performance,plain
+"Was 2021 a good year for Lando Norris?",driver_performance,paraphrase
+"Tell me how Jenson Button got on during 2009",driver_performance,paraphrase
+"Has Esteban Ocon ever stood on the top step?",driver_performance,paraphrase
+"How well does Sergio Perez usually do in Baku?",driver_performance,paraphrase
+"what did vettel manage in his last season",driver_performance,paraphrase
+"How many points did Mercedes score in 2019?",constructor_performance,plain
+"How many races has Williams won in total?",constructor_performance,plain
+"How reliable was Renault in 2005?",constructor_performance,plain
+"Which drivers raced for McLaren in 2007?",constructor_performance,plain
+"How many wins does Ferrari have at Silverstone?",constructor_performance,plain
+"Did Aston Martin's cars keep breaking down in 2023?",constructor_performance,paraphrase
+"Who were Red Bull's drivers back in 2014?",constructor_performance,paraphrase
+"How dominant was Mercedes in 2016?",constructor_performance,paraphrase
+"Has Haas ever been on the podium?",constructor_performance,paraphrase
+"how often did Toro Rosso cars finish races in 2010",constructor_performance,paraphrase
+"Who finished ahead more often, Vettel or Webber at Red Bull?",head_to_head,plain
+"Compare Alonso and Hamilton's points in 2007",head_to_head,plain
+"Who won more qualifying battles in 2022, Russell or Hamilton?",head_to_head,plain
+"Compare the careers of Ayrton Senna and Nigel Mansell",head_to_head,plain
+"Who scored more points in 2023, Norris or Piastri?",head_to_head,plain
+"Was Bottas faster than Hamilton on Saturdays when they were teammates?",head_to_head,paraphrase
+"Who had the upper hand at Ferrari, Massa or Raikkonen?",head_to_head,paraphrase
+"Leclerc vs Sainz, who came out on top in 2021?",head_to_head,paraphrase
+"Did Button beat Hamilton when they were at McLaren together?",head_to_head,paraphrase
+"stack up Prost against Lauda over their careers",head_to_head,paraphrase
+"Who won the 2016 Spanish Grand Prix?",race_circuit_facts,plain
+"Who was on the podium at the 2022 British Grand Prix?",race_circuit_facts,plain
+"Where is the Interlagos circuit?",race_circuit_facts,plain
+"How many races have been held at Spa-Francorchamps?",race_circuit_facts,plain
+"Who has the most wins at Monza?",race_circuit_facts,plain
+"Which city hosts the Marina Bay circuit?",race_circuit_facts,paraphrase
+"Who took the chequered flag first in Bahrain 2014?",race_circuit_facts,paraphrase
+"Which driver has been the most successful around Hungaroring?",race_circuit_facts,paraphrase
+"Since when has Suzuka been on the calendar?",race_circuit_facts,paraphrase
+"top three at the 2019 Austrian grand prix",race_circuit_facts,paraphrase
+"Who got pole position at the 2022 Monaco Grand Prix?",qualifying_grid,plain
+"How many poles did Lewis Hamilton take in 2015?",qualifying_grid,plain
+"Who gained the most positions at the 2022 Brazilian Grand Prix?",qualifying_grid,plain
+"How many times did George Russell make Q3 in 2020?",qualifying_grid,plain
+"What was the qualifying order at the 2023 Japanese Grand Prix?",qualifying_grid,plain
+"Who was quickest on Saturday at Monza 2020?",qualifying_grid,paraphrase
+"How often did Charles Leclerc start from the front row in 2022?",qualifying_grid,paraphrase
+"Who made the best recovery drive from the back at Hungary 2021?",qualifying_grid,paraphrase
+"Did Alex Albon get out of Q1 much in 2021?",qualifying_grid,paraphrase
+"who started first at abu dhabi 2016",qualifying_grid,paraphrase
+"What was the fastest pit stop at the 2022 Dutch Grand Prix?",pit_stops,plain
+"How many pit stops did each driver make at the 2021 Hungarian Grand Prix?",pit_stops,plain
+"What was Max Verstappen's average pit stop time in 2022?",pit_stops,plain
+"Which team had the fastest average pit stop at the 2019 German Grand Prix?",pit_stops,plain
+"How long was Valtteri Bottas's slowest pit stop in 2021?",pit_stops,plain
+"Which crew turned the car around quickest at Spa 2023?",pit_stops,paraphrase
+"How many times did Hamilton come in for tyres at Silverstone 2020?",pit_stops,paraphrase
+"Were McLaren's stops slow in 2022?",pit_stops,paraphrase
+"Who spent the least time stationary at the 2018 Italian Grand Prix?",pit_stops,paraphrase
+"how many times did norris box in monaco 2021",pit_stops,paraphrase
+"What were the final driver standings in 2016?",season_history,plain
+"How many drivers raced in 2012?",season_history,plain
+"Which drivers changed teams between 2016 and 2017?",season_history,plain
+"What races were on the 2019 calendar?",season_history,plain
+"Who won the 2010 drivers' championship?",season_history,plain
+"Who moved to a new team ahead of the 2015 season?",season_history,paraphrase
+"How many rounds were there in 2005?",season_history,paraphrase
+"Which venues did F1 visit in 2009?",season_history,paraphrase
+"Who was the runner-up in the 2008 title fight?",season_history,paraphrase
+"how big was the grid in 1990",season_history,paraphrase
+"How many times did Kimi Raikkonen retire in 2014?",retirements,plain
+"What were the most common causes of retirement in 2015?",retirements,plain
+"How many engine failures did Renault have in 2016?",retirements,plain
+"How many cars finished the 2017 Azerbaijan Grand Prix?",retirements,plain
+"Why did Charles Leclerc retire from the 2022 Azerbaijan Grand Prix?",retirements,plain
+"How often did Daniel Ricciardo's car let him down in 2018?",retirements,paraphrase
+"What usually ended races early for drivers in 2011?",retirements,paraphrase
+"How many DNFs did Williams have in 2019?",retirements,paraphrase
+"Did many people crash out at Monaco 2011?",retirements,paraphrase
+"how many cars made it to the end in singapore 2008",retirements,paraphrase
+"Predict whether Max Verstappen will finish on the podium at the 2024 Spanish Grand Prix",podium_prediction,plain
+"What is Lando Norris's podium probability at the 2024 British Grand Prix?",podium_prediction,plain
+"Predict Lewis Hamilton at the 2024 Belgian Grand Prix starting from P2",podium_prediction,plain
+"Will Charles Leclerc get a podium at the 2024 Singapore Grand Prix?",podium_prediction,plain
+"Estimate Oscar Piastri's chance of a top-three finish at the 2024 Azerbaijan Grand Prix",podium_prediction,plain
+"If Sainz starts fifth in Monza 2024, can he make the podium?",podium_prediction,paraphrase
+"Does George Russell have a shot at the rostrum in Las Vegas 2024?",podium_prediction,paraphrase
+"What would your model say about Norris in Qatar 2024?",podium_prediction,paraphrase
+"Run the prediction for Perez at the 2024 Japanese Grand Prix",podium_prediction,paraphrase
+"chances for alonso top 3 brazil 2024",podium_prediction,paraphrase
+"What's the weather like in Monaco today?",out_of_scope,plain
+"How much does Max Verstappen earn?",out_of_scope,plain
+"Who is going to be champion in 2028?",out_of_scope,plain
+"What is the fastest lap record at Silverstone?",out_of_scope,plain
+"How many people watched the 2023 Las Vegas Grand Prix?",out_of_scope,plain
+"Can you recommend a good restaurant near Monza?",out_of_scope,paraphrase
+"Write me a poem about Ayrton Senna",out_of_scope,paraphrase
+"Which F1 team has the coolest livery this year?",out_of_scope,paraphrase
+"How do I become a Formula 1 driver?",out_of_scope,paraphrase
+"whats the best football team in spain",out_of_scope,paraphrase
