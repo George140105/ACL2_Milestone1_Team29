@@ -23,8 +23,9 @@ M2_QUERIES = ROOT.parent / "milestone2" / "queries.txt"
 DEPLOYED_MODEL = "RF"
 DEPLOYED_MODEL_FILE = "random_forest.joblib"
 
-# Integration: parts still served by session/stubs.py. Remove a part's name once its branch is merged.
-STUB_PARTS = {"preprocessing", "retrieval", "prediction", "llm"}
+# Integration: parts served by session/stubs.py instead of the real modules. Every part is merged, so the app runs
+# on the real ones; tests that need canned data set this themselves.
+STUB_PARTS: set[str] = set()
 
 # Language models (Member 3): Groq and Google's Gemini API, both on their free tiers
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")

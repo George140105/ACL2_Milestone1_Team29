@@ -34,6 +34,7 @@ MISSING_QUESTIONS = {
     "year_from": "Which season, or range of seasons, do you mean?",
     "year_to": "Which season, or range of seasons, do you mean?",
 }
+RACE_YEAR_QUESTION = "Which season do you mean? Please give the year, for example 2019."
 
 
 def _default_intent_method() -> str:
@@ -82,6 +83,21 @@ def _log(state: SessionState, text: str, kind: str, intent=None, pred=None, foll
 def _answer_pending(state: SessionState, text: str, settings: Settings) -> bool:
     """Try to read `text` as the answer to the pending question. Returns True if it was handled."""
     p = state.pending
+    if p.kind == "race_year":
+        # a race was named without a season: take the year from the reply and re-run the question with it appended
+        # (preprocessing/NOTES.md), so the race resolves like "Who won the German Grand Prix 2019?"
+        if backends.classify(text, settings.intent_method).names_intent:   # a new question, not a season
+            state.pending = None
+            return False
+        reply = backends.extract(text).entities
+        if reply.year_from is None or reply.year_from != reply.year_to:
+            _say(state, "clarify", RACE_YEAR_QUESTION)
+            _log(state, text, "clarify")
+            return True
+        state.pending = None
+        question = f"{p.original_text.rstrip(' ?.!')} {reply.year_from}"
+        _process(state, question, settings, backends.extract(question), log_text=text)
+        return True
     if p.kind == "ambiguous":
         chosen = pick_candidate(text, p.candidates)
         if chosen is None:
@@ -138,6 +154,13 @@ def _process(state: SessionState, text: str, settings: Settings, extraction: Ext
     if m.action == ASK_AMBIGUOUS:
         state.pending = PendingClarification("ambiguous", m.ambiguous_slot, m.candidates, m.intent, text, extraction)
         _say(state, "clarify", clarifying_question(m.ambiguous_slot, m.candidates))
+        _log(state, log_text, "clarify", m.intent, pred, m.is_followup, extraction.entities)
+        return
+
+    e = extraction.entities
+    if "race" in extraction.named_slots and e.race is None and e.year_from is None:
+        state.pending = PendingClarification("race_year", "year_from", [], m.intent, text, extraction)
+        _say(state, "clarify", RACE_YEAR_QUESTION)
         _log(state, log_text, "clarify", m.intent, pred, m.is_followup, extraction.entities)
         return
 

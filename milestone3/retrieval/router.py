@@ -11,9 +11,9 @@ returned, and run() then reports its missing slots so the app can ask for them.
     head_to_head             2 drivers: "qualif" -> quali_compare; team named or "teammate/ahead" ->
                              teammate_finish; season(s) -> points_compare; else career_compare
     race_circuit_facts       race -> race_podium; circuit: "where/located/country" -> circuit_location,
-                             "most wins" -> circuit_winners, else circuit_races
-    qualifying_grid          race: "gain/places" -> grid_gains, else pole_sitter;
-                             driver+season(s): "Q3" -> q3_appearances, else driver_poles
+                             "most wins/won/winners" -> circuit_winners, else circuit_races
+    qualifying_grid          race: "gain/places" -> grid_gains, else pole_sitter; two drivers -> head_to_head
+                             quali_compare; driver+season(s): "Q3" -> q3_appearances, else driver_poles
     pit_stops                race: "team" -> team_avg_in_race, "fastest/quickest" -> fastest_in_race,
                              else stops_per_driver; driver+season(s) -> driver_avg_time
     season_history           two seasons or "changed/switched teams" -> team_changes; "how many drivers" ->
@@ -71,7 +71,7 @@ def select(intent: str, e: Entities, question: str = "") -> str:
             return "race_circuit_facts.race_podium"
         if _has(q, r"\bwhere\b|located|location|country|city"):
             return "race_circuit_facts.circuit_location"
-        if _has(q, r"most (wins|successful|victories)|won the most|best record"):
+        if _has(q, r"most (wins|successful|victories)|won the most|best record|\bwon\b|\bwinners?\b|\bvictor"):
             return "race_circuit_facts.circuit_winners"
         return "race_circuit_facts.circuit_races"
 
@@ -80,6 +80,8 @@ def select(intent: str, e: Entities, question: str = "") -> str:
             if _has(q, r"gain|gained|places|positions|climb|overtak"):
                 return "qualifying_grid.grid_gains"
             return "qualifying_grid.pole_sitter"
+        if len(e.drivers) >= 2:                # "What about in qualifying?" after comparing two drivers
+            return "head_to_head.quali_compare"
         if _has(q, r"\bq3\b|top[- ]ten shoot|final qualifying"):
             return "qualifying_grid.q3_appearances"
         return "qualifying_grid.driver_poles"

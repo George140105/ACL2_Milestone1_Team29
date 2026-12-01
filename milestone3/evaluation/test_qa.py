@@ -142,8 +142,8 @@ def test_check_conversations(perfect_graph, monkeypatch):
     assert recs["da1"]["kinds"] == ["clarify", "answer"] and recs["da1"]["stage"] == "ok"
     assert recs["da3"]["kinds"] == ["answer"] and recs["da3"]["stage"] == "ok"        # the season settles it
     assert recs["df1"]["stage"] == "ok" and recs["df2"]["stage"] == "ok"
-    # known weakness: "What about in qualifying?" after a points comparison asks for one driver's poles
-    assert recs["df3"]["stage"] != "ok"
+    # "What about in qualifying?" after a points comparison: the router now compares the two drivers' qualifying
+    assert recs["df3"]["stage"] == "ok" and recs["df3"]["template"] == "head_to_head.quali_compare"
 
 
 def test_wrong_reply_kinds_are_attributed(perfect_graph, monkeypatch):

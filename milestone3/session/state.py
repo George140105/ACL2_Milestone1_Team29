@@ -36,7 +36,7 @@ REFUSE = "out_of_scope"          # refusal, no retrieval, cache untouched
 @dataclass
 class PendingClarification:
     """A question the app asked; the user's next message is read as its answer."""
-    kind: str                       # "ambiguous" | "missing"
+    kind: str                       # "ambiguous" | "missing" | "race_year" (a race named without a season)
     slot: str                       # the slot being asked about
     candidates: list[dict]          # ambiguous: the matching entities; missing: empty
     intent: str                     # intent of the original question

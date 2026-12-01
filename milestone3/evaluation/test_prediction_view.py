@@ -12,6 +12,13 @@ APP = str(Path(__file__).resolve().parents[1] / "app.py")
 from session.stubs import STUB_FEATURE_SPEC as SPEC  # noqa: E402
 from session.validation import validate  # noqa: E402
 
+@pytest.fixture(autouse=True)
+def stub_parts(monkeypatch):
+    """These UI tests drive the app on the canned stub data (the app itself runs on the real parts)."""
+    import config
+    monkeypatch.setattr(config, "STUB_PARTS", {"preprocessing", "retrieval", "prediction", "llm"})
+
+
 GOOD = {"grid_clean": 3, "qual_pos": 3, "reached_q3": 1, "drv_podium_rate_20": 0.4, "con_podium_rate_20": 0.3,
         "drv_standing_pos_before": 4}
 
