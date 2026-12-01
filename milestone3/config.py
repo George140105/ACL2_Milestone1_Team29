@@ -21,3 +21,6 @@ M2_QUERIES = ROOT.parent / "milestone2" / "queries.txt"
 
 # Prediction: the random forest (attempt A4) recommended in Milestone 1
 DEPLOYED_MODEL = "RF"
+
+# Integration: parts still served by session/stubs.py. Remove a part's name once its branch is merged.
+STUB_PARTS = {"preprocessing", "retrieval", "prediction", "llm"}
