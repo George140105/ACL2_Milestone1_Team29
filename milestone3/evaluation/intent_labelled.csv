@@ -1,0 +1,61 @@
+text,label
+"How did Esteban Ocon fare in the 2021 season?",driver_performance
+"What's Lewis Hamilton's total number of victories?",driver_performance
+"Leclerc's results at the Monaco Grand Prix before 2023",driver_performance
+"How many times has Sergio Perez finished in the top three?",driver_performance
+"Where did Russell end up in the 2022 Spanish Grand Prix?",driver_performance
+"How many points did Yuki Tsunoda collect in 2023?",driver_performance
+"How many wins did Red Bull get in 2023?",constructor_performance
+"Who drove for Williams in 2020?",constructor_performance
+"How often did Haas cars make it to the chequered flag between 2016 and 2020?",constructor_performance
+"Alpine points tally in 2022",constructor_performance
+"What is McLaren's record at Silverstone?",constructor_performance
+"How many podiums has Ferrari scored at Monza since 2010?",constructor_performance
+"Who was better in 2021, Verstappen or Hamilton?",head_to_head
+"Sainz against Leclerc in qualifying 2023",head_to_head
+"Did Button or Hamilton score more points as McLaren teammates?",head_to_head
+"Alonso and Vettel career wins compared",head_to_head
+"How did Gasly stack up against Ocon at Alpine in 2023?",head_to_head
+"Who beat whom more often between Bottas and Russell?",head_to_head
+"Who took the victory at the 2012 Brazilian Grand Prix?",race_circuit_facts
+"Which country hosts the Losail circuit?",race_circuit_facts
+"Who finished in the top three at Baku in 2018?",race_circuit_facts
+"How many times has Spa been on the calendar?",race_circuit_facts
+"Which drivers have the most wins at Suzuka?",race_circuit_facts
+"When did Zandvoort last host a race before 2021?",race_circuit_facts
+"Who started from pole at the 2021 Hungarian Grand Prix?",qualifying_grid
+"How many poles did Charles Leclerc take in 2019?",qualifying_grid
+"Who were on the front row at Spa in 2023?",qualifying_grid
+"Which driver made up the most positions in Brazil 2016?",qualifying_grid
+"How many times did Norris get into Q3 in 2022?",qualifying_grid
+"What was Hamilton's grid position at Silverstone 2021?",qualifying_grid
+"Who had the quickest stop in the pits at Monaco 2023?",pit_stops
+"How many pit stops did Verstappen make at Zandvoort 2023?",pit_stops
+"Average stop duration for Mercedes at the 2022 Abu Dhabi Grand Prix",pit_stops
+"Which driver spent the longest in the pits at Silverstone 2019?",pit_stops
+"How long did Ferrari take on average for their stops in 2021?",pit_stops
+"List every pit stop Leclerc made at the 2022 British Grand Prix",pit_stops
+"Who was crowned world champion in 2007?",season_history
+"What did the constructors' table look like at the end of 2015?",season_history
+"How many races were on the 2023 calendar?",season_history
+"Which drivers joined a new team for the 2022 season?",season_history
+"How many different drivers raced in 2010?",season_history
+"Final championship order in 1996",season_history
+"How many times did Hamilton not finish a race in 2016?",retirements
+"What were the main reasons cars dropped out in 2008?",retirements
+"How many retirements did Ferrari suffer from mechanical problems in 2020?",retirements
+"Which drivers crashed out of the 2021 British Grand Prix?",retirements
+"How many cars failed to finish the 2011 Canadian Grand Prix?",retirements
+"Why did Leclerc stop at the 2022 Spanish Grand Prix?",retirements
+"Will Norris finish on the podium at Silverstone 2024 if he starts third?",podium_prediction
+"What are the odds of Leclerc getting a top-three finish at Monaco 2024?",podium_prediction
+"Predict Piastri at the 2024 Italian Grand Prix starting from P2",podium_prediction
+"Can Alonso reach the podium in Jeddah 2023 from fourth on the grid?",podium_prediction
+"How likely is Russell to make the podium at Las Vegas 2023?",podium_prediction
+"Forecast Sainz's chances at Mexico City 2024 qualifying first",podium_prediction
+"What will the weather be at Silverstone next week?",out_of_scope
+"How much money does Lewis Hamilton make?",out_of_scope
+"What tyres did Ferrari choose for the 2022 Monaco Grand Prix?",out_of_scope
+"Who is the best F1 driver of all time?",out_of_scope
+"Who will be champion in 2026?",out_of_scope
+"How do I cook pasta?",out_of_scope
