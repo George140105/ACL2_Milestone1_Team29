@@ -162,6 +162,6 @@ def _process(state: SessionState, text: str, settings: Settings, extraction: Ext
         _log(state, log_text, "nodata", m.intent, pred, m.is_followup, m.entities, r)
         return
 
-    answers = [backends.answer(text, r, model_id, settings.few_shot) for model_id in settings.models]
+    answers = [backends.answer(text, r, model_id, settings.few_shot, m.entities) for model_id in settings.models]
     _say(state, "answer", "", answers=answers, trace=trace)
     _log(state, log_text, "answer", m.intent, pred, m.is_followup, m.entities, r, answers)

@@ -10,6 +10,7 @@ neo4j>=5.20
 streamlit>=1.40
 matplotlib>=3.8          # SHAP plot in the prediction view
 python-dotenv>=1.0
+openai>=1.40            # Member 3: Groq through its OpenAI-compatible API
 
 # Member 1: preprocessing (entity typo matching, embedding intent classifier)
 rapidfuzz>=3.6

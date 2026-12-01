@@ -25,3 +25,7 @@ DEPLOYED_MODEL_FILE = "random_forest.joblib"
 
 # Integration: parts still served by session/stubs.py. Remove a part's name once its branch is merged.
 STUB_PARTS = {"preprocessing", "retrieval", "prediction", "llm"}
+
+# Language models (Member 3): Groq and Google's Gemini API, both on their free tiers
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")

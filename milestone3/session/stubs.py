@@ -183,7 +183,8 @@ def _reading(r: RetrievalResult) -> str:
     return "From the knowledge graph: " + " | ".join(lines) + f" ({r.scope})"
 
 
-def answer(question: str, retrieval: RetrievalResult, model_id: str, few_shot: bool = True) -> LLMAnswer:
+def answer(question: str, retrieval: RetrievalResult, model_id: str, few_shot: bool = True,
+           entities: Entities | None = None) -> LLMAnswer:
     prompt = f"[stub prompt, few_shot={few_shot}] {question}"
     if model_id.endswith("-offline"):
         return LLMAnswer(text=_reading(retrieval), model=model_id, prompt=prompt, error=API_ERROR)

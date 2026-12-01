@@ -13,3 +13,4 @@ __pycache__/
 
 # Milestone 3 runtime output
 milestone3/logs/
+milestone3/evaluation/cache/
