@@ -6,8 +6,8 @@ Problems hit and how they were fixed. Feeds the report's Improvements and Limita
 
 - **Ambiguous names**: `Extraction.ambiguous["drivers" | "constructors" | "circuit" | "race"]` lists every candidate,
   with `first_year`/`last_year`, and the slot stays empty. A season in the same message narrows first
-  ("Schumacher in 2021" -> Mick). A driver or circuit with >= 5x the starts of all namesakes combined is taken
-  ("Hamilton" -> Lewis); Schumacher, Verstappen, Hill, Rosberg, Villeneuve and "Lotus" always ask.
+  ("Schumacher in 2021" -> Mick, "Hamilton in 2020" -> Lewis). Otherwise a shared surname always asks, even when
+  one namesake is far more famous ("Hamilton" -> Lewis or Duncan?), as spec 1.b requires; a full name never asks.
 - **Race with no year**: "Who won the German Grand Prix?" gives `race=None` but `"race"` in `named_slots`.
   The app asks for the season and re-runs the original text with the year appended.
 - **Circuit + one season**: "Monza 2021" fills `race` (Italian GP 2021) and keeps `circuit`; the year is consumed
@@ -28,3 +28,47 @@ Problems hit and how they were fixed. Feeds the report's Improvements and Limita
   sentences. Fix: a stop-word list in `gazetteer.py`; full names still match, and "Lewis" is a curated alias for Hamilton.
 - The circuit ref "villeneuve" (Montreal) and "george" (Prince George) collided with drivers. Fix: those refs are skipped;
   the circuits still match by name and city.
+
+## Intent comparison (evaluation/eval_intent.py, 60 labelled questions, 6 per intent)
+
+| | rules | embedding (deployed) | hybrid (experiment) |
+|---|---|---|---|
+| accuracy (UNSURE counted wrong) | 66.7% | **70.0%** | 76.7% |
+| accuracy on answered questions | 87.0% | 76.4% | 79.3% |
+| UNSURE rate | 23.3% | 8.3% | 3.3% |
+| time per question | 0.02 ms | 3.8 ms | 1.0 ms |
+
+Per-class recall: embedding is far better on pit stops (83% vs 33%) and podium prediction (100% vs 83%), where people
+use words the rules have no pattern for ("in the pits"); rules are better on constructor performance, qualifying and
+retirements. Both are weakest on race facts (50%).
+
+**Deployed: embedding** (`DEFAULT_METHOD = "embedding"`, chosen by the script's rule: higher accuracy with an UNSURE
+rate of at most 15%). Draft for the report: *We deploy the embedding classifier because it answers more questions
+correctly overall (70.0% vs 66.7%) while asking the user to rephrase far less often (8% vs 23%); the rule classifier
+is more precise when it does answer (87% vs 76%), but it fails on any phrasing outside its keyword lists, which the
+embedding model generalises over.*
+
+**Before and after (embedding).** The first version scored 73.3% (84.6% on answered, 13.3% UNSURE) but got only 6 of
+the spec's 10 example questions right: "How many podiums did Leclerc get in 2022?" went to podium prediction, and
+three others fell just under the margin. Its leave-one-out tuning had also set the minimum score to 0.10, the bottom
+of the search range, which switches the spec's minimum-score cut-off off. Two changes: the search now starts at
+`MIN_SCORE_FLOOR = 0.30` (no labelled question scored below 0.30, so this costs nothing), and four example phrasings
+were added (season podium counts under driver performance, reliability, grid gains, retirements). Result: 8+ of 10
+spec examples, but 70.0% on the labelled set: two questions moved the wrong way ("How many podiums has Ferrari scored
+at Monza since 2010?" and "How many times did Hamilton not finish a race in 2016?" now go to driver performance), and
+the classifier guesses more often instead of asking.
+
+**Hybrid (not deployed).** Rules first, embedding only when the rules are UNSURE: 76.7% with 3.3% UNSURE, better than
+either alone because the two fail on different questions (rules refuse, embedding misroutes). It is reported, not
+deployed, because the spec asks to compare and deploy one of the two approaches, and the thresholds were looked at on
+this same labelled set; the end-to-end test set (40 new questions) gives the unbiased number.
+
+Limitations to mention: the labelled set, the rules and the embedding examples were all written by the same team,
+which likely flatters both methods; 60 questions is small (one question = 1.7 points). The rules were not tuned on the
+labelled set. Example errors for the report: "How much money does Lewis Hamilton make?" (salary question: the
+out-of-scope rule lists "salary"/"earn" but not "money", so embedding answered driver_performance); "Sainz against
+Leclerc in qualifying 2023" (head-to-head read as qualifying by both).
+
+- An early version picked the far more famous driver for a shared surname ("Hamilton" -> Lewis, "Piquet" -> Nelson
+  Sr.), affecting 17 surnames. The spec says to ask instead of guessing, so the rule now applies to circuits only;
+  drivers are narrowed only by a season the user names.

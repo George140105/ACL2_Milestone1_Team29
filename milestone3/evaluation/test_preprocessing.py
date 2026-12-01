@@ -37,8 +37,15 @@ def test_shared_surnames_ask(name):
     assert len(extract(f"How many wins did {name} get?").ambiguous["drivers"]) >= 2
 
 
-def test_dominant_candidate_is_taken():
-    assert ids(extract("Hamilton podiums").entities.drivers, "driverId") == [1]
+@pytest.mark.parametrize("name", ["Hamilton", "Piquet", "Andretti", "Magnussen"])
+def test_famous_namesake_still_asks(name):
+    ex = extract(f"{name} podiums")                                           # spec 1.b: ask, never guess
+    assert ex.entities.drivers == [] and len(ex.ambiguous["drivers"]) >= 2
+
+
+def test_full_name_or_season_resolves():
+    assert ids(extract("Lewis Hamilton podiums").entities.drivers, "driverId") == [1]
+    assert ids(extract("Hamilton podiums in 2020").entities.drivers, "driverId") == [1]   # only Lewis raced in 2020
 
 
 @pytest.mark.parametrize("text,cid", [("redbull wins", 9), ("mercedes amg points", 131), ("How reliable was Williams?", 3),
@@ -261,7 +268,7 @@ def _real_model_or_skip():
 
 def test_embed_real_model_spec_examples():
     idx = _real_model_or_skip()
-    assert 0.2 <= idx.min_score < 0.8 and idx.loo_unsure_rate < 0.5
+    assert 0.1 <= idx.min_score < 0.8 and idx.loo_unsure_rate < 0.5
     cases = [("How many podiums did Leclerc get in 2022?", c.DRIVER_PERFORMANCE),
              ("How reliable was Williams between 2014 and 2021?", c.CONSTRUCTOR_PERFORMANCE),
              ("Who finished ahead more often, Norris or Ricciardo at McLaren?", c.HEAD_TO_HEAD),

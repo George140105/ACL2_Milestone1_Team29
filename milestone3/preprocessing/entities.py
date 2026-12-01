@@ -17,9 +17,9 @@ Ambiguity (spec): a name that matches several entities goes into Extraction.ambi
 (including first_year/last_year so the app can list them); the slot stays empty. Two narrowing rules apply first:
   * a season named in the same message keeps only candidates active that season
     ("Schumacher in 2021" -> Mick, the only Schumacher who raced in 2021);
-  * drivers and circuits only: one candidate with at least 5x the starts (or races hosted) of all the others combined
-    is taken ("Hamilton" -> Lewis, 356 starts, not Duncan, 5). Schumacher, Verstappen, Hill, Rosberg and Villeneuve
-    all stay ambiguous under this rule.
+  * circuits only: one circuit that hosted at least 5x the races of all the others combined is taken
+    ("Barcelona" style city names). Drivers are never picked this way (spec 1.b): "Hamilton" alone asks
+    "Lewis or Duncan Hamilton?" unless a season in the message leaves one of them.
 A bare country ("Italy") matches its circuits only in a message that is clearly about F1, and asks when several.
 
 When one word is both a team and a driver surname ("Prost", "Brabham", "Stewart"), a curated team alias wins
@@ -39,7 +39,7 @@ from contracts import Entities, Extraction
 from .gazetteer import COMMON_WORDS, LAST_YEAR, Gazetteer, KeyRef, load, strip_accents, tokens
 
 FUZZY_CUTOFF = 90
-DOMINANCE = 5          # a candidate with >= 5x the weight of all others combined is taken without asking
+DOMINANCE = 5          # circuits only: one with >= 5x the races of all others combined is taken without asking
 MAX_DRIVERS = MAX_CONSTRUCTORS = 2
 
 # Words that mark a message as being about Formula 1. Also used by the intent rules.
@@ -215,7 +215,7 @@ def _resolve(kind: str, ids: set[int], years: set[int], g: Gazetteer) -> tuple[i
         active = [i for i in cands if g.active_in(kind, i, years)]
         if active:
             cands = active
-    if len(cands) > 1 and kind in ("driver", "circuit"):
+    if len(cands) > 1 and kind == "circuit":                 # never for drivers: the spec says ask, not guess
         top, rest = g.weight(kind, cands[0]), sum(g.weight(kind, i) for i in cands[1:])
         if top >= DOMINANCE * max(rest, 1):
             cands = cands[:1]
