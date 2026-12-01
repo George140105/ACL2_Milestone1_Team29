@@ -111,16 +111,56 @@ def answer_messages(question: str, retrieval: RetrievalResult, entities: Entitie
 
 
 # --------------------------------------------------------------------------- explanation
-EXPLAIN_RULES = """Rules:
+# Explanation rules by version. v1 is the first version (the "before"); v2, after the first full comparison found
+# models adding contributions together and inventing reasons, forbids both and adds one worked example.
+EXPLAIN_RULES_BY_VERSION = {
+    "v1": """Rules:
 1. Say which inputs pushed the probability up and which pushed it down, and by roughly how much (percentage points).
 2. Describe a contribution as something the model relied on or weighed, for example "the model weighed his pole start, which added about 13 percentage points". Never say an input caused, led to or was the reason for a result, and never use the words "because", "due to" or "thanks to".
 3. If inputs the model relied on were defaults, say the estimate is less certain for that reason.
 4. Use the pre-race facts only to give context, and only as stated.
 5. Do not invent any input, value, fact or outcome that is not above.
-6. Start with the estimate itself, with no greeting, and write 4 to 6 plain sentences in one paragraph for a Formula 1 fan: no jargon such as "SHAP", "feature" or "log-odds"."""
+6. Start with the estimate itself, with no greeting, and write 4 to 6 plain sentences in one paragraph for a Formula 1 fan: no jargon such as "SHAP", "feature" or "log-odds".""",
+    "v2": """Rules:
+1. Say which inputs pushed the probability up and which pushed it down, and by roughly how much (percentage points). Give each input's figure on its own: never add contributions together or give a combined total.
+2. Describe a contribution as something the model relied on or weighed, for example "the model weighed his pole start, which added about 13 percentage points". Never say an input caused, led to or was the reason for a result, and never use the words "because", "due to" or "thanks to".
+3. If inputs the model relied on were defaults, say the estimate is less certain for that reason.
+4. Use the pre-race facts only to give context, and only as stated.
+5. Do not invent any input, value, fact, outcome or reason that is not above, and do not guess why the model weighs an input the way it does.
+6. Start with the estimate itself, with no greeting, and write 4 to 6 plain sentences in one paragraph for a Formula 1 fan: no jargon such as "SHAP", "feature" or "log-odds".""",
+}
+EXPLAIN_VERSION = "v2"
+EXPLAIN_RULES = EXPLAIN_RULES_BY_VERSION[EXPLAIN_VERSION]
+
+# Worked example for v2: a real prediction (Leclerc, 2024 Hungarian Grand Prix) that is in no evaluation set,
+# with its pre-race facts as the app phrases them.
+EXPLAIN_EXAMPLE = ("""Prediction for: Charles Leclerc at the 2024 Hungarian Grand Prix
+Podium probability: 25.4% (predicted no podium; the model calls a podium at 36% or more)
+Inputs that pushed the probability up:
+- Driver podium rate, last 20 races = 0.4 share 0 to 1: +3.9 percentage points
+- Driver championship position before the race = 3: +3.0 percentage points
+- Team points as a share of the leading team's = 0.81 share 0 to 1: +2.6 percentage points
+Inputs that pushed the probability down:
+- Starting grid position = 6: -2.6 percentage points
+- Qualifying position = 6: -1.8 percentage points
+Inputs left at default values: none
+What the model relies on most across all races: Starting grid position; Qualifying position; Gap to the fastest Q3 lap; \
+Driver podium rate, last 20 races; Driver championship position before the race
+Pre-race facts from the knowledge graph (races before this one only):
+- Before this race, Charles Leclerc had 6 starts at Hungaroring (2018 to 2023): 0 wins, 0 podiums, average finish 11.0.
+- Earlier in 2024, Charles Leclerc had 12 starts, 136 points, 1 win and 5 podiums.
+- Ferrari classified 58 of 68 entries (2023 to 2024, before this race), a finish rate of 0.853.""",
+                   "The model gives Charles Leclerc a 25.4% chance of a podium at the 2024 Hungarian Grand Prix, below "
+                   "the 36% it needs to call one. It weighed his recent form in his favour: a podium rate of 0.4 over "
+                   "the last 20 races added about 3.9 percentage points, third place in the championship added about "
+                   "3.0, and Ferrari's 0.81 share of the leading team's points added about 2.6. Against that, it weighed "
+                   "his sixth place on the grid, which took off about 2.6 percentage points, and sixth place in "
+                   "qualifying, which took off about 1.8. All of these inputs are real values, not defaults. For "
+                   "context, he had not reached the podium in 6 previous starts at Hungaroring, with an average finish "
+                   "of 11.0.")
 
 
-def explain_messages(p: PredictionResult) -> list[dict]:
+def explain_messages(p: PredictionResult, version: str = EXPLAIN_VERSION) -> list[dict]:
     driver = p.driver.get("name") if p.driver else None
     race = f"{p.race['year']} {p.race['name']}" if p.race else None
     up = [s for s in p.shap_top if s["contribution"] > 0][:3]
@@ -147,6 +187,8 @@ def explain_messages(p: PredictionResult) -> list[dict]:
     if not down:
         ctx.insert(ctx.index("Inputs that pushed the probability down:") + 1,
                    "- none among the inputs with the largest effect")
-    return [{"role": "system", "content": PERSONA + " Here you explain a podium-prediction model's estimate to a fan.\n\n"
-             + EXPLAIN_RULES},
-            {"role": "user", "content": "\n".join(ctx)}]
+    msgs = [{"role": "system", "content": PERSONA + " Here you explain a podium-prediction model's estimate to a fan.\n\n"
+             + EXPLAIN_RULES_BY_VERSION[version]}]
+    if version != "v1":
+        msgs += [{"role": "user", "content": EXPLAIN_EXAMPLE[0]}, {"role": "assistant", "content": EXPLAIN_EXAMPLE[1]}]
+    return msgs + [{"role": "user", "content": "\n".join(ctx)}]

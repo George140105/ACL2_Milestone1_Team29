@@ -9,6 +9,10 @@ re-implementing what each template asks for without using Cypher or the graph, s
 mismatch in evaluation/check_qa.py. Prediction questions take their gold probability from the Milestone 1
 test predictions when the question adds no input of its own.
 
+Also 6 short conversations (DIALOGUES): ambiguous names that must be asked about, one settled by the season, and
+follow-ups that reuse the previous turn's entities. The spec asks the test set to cover ambiguous names,
+follow-ups, out-of-scope questions and empty results.
+
 Run from milestone3/:   python -m evaluation.gold      -> writes evaluation/qa_test_set.jsonl
 """
 from __future__ import annotations
@@ -123,8 +127,30 @@ QUESTIONS = [
     ("oo4", "out_of_scope", None, "How much does a Formula 1 car cost to build?", {}),
 ]
 
-# The values an answer must state to count as correct (spec 6: "numbers and names from the original values"):
-# these columns of the first KEY_ROWS rows. Year columns that only echo the question are left out.
+# Conversations for ambiguous names and follow-ups (spec 6), run through the session pipeline by check_qa.py:
+# id, intent and template of the final answer, the user turns, the expected kind of each reply, gold entities.
+DIALOGUES = [
+    ("da1", "driver_performance", "driver_performance.career_summary",
+     ["How many podiums has Hamilton got?", "Lewis Hamilton"], ["clarify", "answer"], {"drivers": ["Lewis Hamilton"]}),
+    ("da2", "driver_performance", "driver_performance.circuit_record",
+     ["How did Verstappen do at Spa?", "Max"], ["clarify", "answer"],
+     {"drivers": ["Max Verstappen"], "circuit": "Circuit de Spa-Francorchamps"}),
+    ("da3", "driver_performance", "driver_performance.season_summary",                 # only Mick raced in 2021
+     ["How many points did Schumacher score in 2021?"], ["answer"],
+     {"drivers": ["Mick Schumacher"], "years": (2021, 2021)}),
+    ("df1", "driver_performance", "driver_performance.season_summary",
+     ["How many points did Lando Norris score in 2021?", "And in 2022?"], ["answer", "answer"],
+     {"drivers": ["Lando Norris"], "years": (2022, 2022)}),
+    ("df2", "qualifying_grid", "qualifying_grid.pole_sitter",
+     ["Who won the 2019 Monaco Grand Prix?", "Who was on pole?"], ["answer", "answer"],
+     {"race": (2019, "Monaco Grand Prix")}),
+    ("df3", "head_to_head", "head_to_head.quali_compare",
+     ["Compare Leclerc and Sainz's points in 2022", "What about in qualifying?"], ["answer", "answer"],
+     {"drivers": ["Charles Leclerc", "Carlos Sainz"], "years": (2022, 2022)}),
+]
+
+# The main values of each template's result (columns of the first n rows), kept as "template_key": a fuller answer
+# states these. Answer correctness uses ASKS below, the values the question itself asks for.
 KEY = {
     "driver_performance.season_summary": (["Driver", "Starts", "Points", "Wins", "Podiums"], 1),
     "driver_performance.career_summary": (["Driver", "Seasons", "Starts", "Wins", "Podiums", "Points"], 1),
@@ -159,6 +185,27 @@ KEY = {
     "retirements.common_causes": (["Cause", "Times"], 3),
     "retirements.constructor_mechanical": (["Constructor", "MechanicalRetirements", "Entries"], 1),
     "retirements.race_finishers": (["Cars"], 1),
+}
+
+
+# The facts each question actually asks for: answer correctness is measured on these, so a short answer that
+# gives exactly what was asked is fully correct. Columns of the first n rows.
+ASKS = {
+    "dp1": (["Driver", "Wins"], 1), "dp2": (["Driver", "Starts", "Wins", "Podiums"], 1),
+    "dp3": (["Starts", "Wins", "Podiums"], 1), "dp4": (["Driver", "Finish"], 1),
+    "cp1": (["Constructor", "Points"], 1), "cp2": (["Constructor", "Reliability"], 1), "cp3": (["Driver"], 2),
+    "cp4": (["Constructor", "Wins"], 1),
+    "hh1": (["Driver1", "Driver1Ahead", "Driver2Ahead"], 1), "hh2": (["Driver", "Points"], 2),
+    "hh3": (["Driver2", "Driver1Ahead", "Driver2Ahead"], 1), "hh4": (["Driver", "Wins"], 2),
+    "rc1": (["Driver"], 3), "rc2": (["Races"], 1), "rc3": (["Country"], 1), "rc4": (["Driver", "Wins"], 1),
+    "qg1": (["Driver"], 1), "qg2": (["Poles"], 1), "qg3": (["Driver", "PlacesGained"], 1),
+    "qg4": (["Q3Appearances"], 1),
+    "ps1": (["Driver", "Seconds"], 1), "ps2": ([], 0), "ps3": (["AvgSeconds"], 1),
+    "ps4": (["Constructor", "AvgSeconds"], 1),
+    "sh1": (["Driver", "Points"], 3), "sh2": (["DriversWhoStarted"], 1), "sh3": (["Driver", "FromTeam", "ToTeam"], 3),
+    "sh4": (["Race"], 3),
+    "rt1": (["NonFinishes"], 1), "rt2": (["Cause", "Times"], 3), "rt3": (["MechanicalRetirements"], 1),
+    "rt4": (["Cars"], 1),
 }
 
 
@@ -553,8 +600,8 @@ GOLD = {
 }
 
 
-def key_values(template: str, rows: list[dict]) -> list:
-    cols, n = KEY[template]
+def key_values(template: str, rows: list[dict], qid: str | None = None) -> list:
+    cols, n = ASKS[qid] if qid in ASKS else KEY[template]
     return [rows[i][c] for i in range(min(n, len(rows))) for c in cols]
 
 
@@ -572,24 +619,33 @@ def build() -> list[dict]:
                 "gold_entities": {k: v for k, v in g.items() if k != "features"}, "gold_ids": e}
         if template:
             rows = GOLD[template](e)
-            item.update(rows=rows, key=key_values(template, rows) if rows else [], empty=not rows)
+            item.update(rows=rows, key=key_values(template, rows, qid) if rows else [],
+                        template_key=key_values(template, rows) if rows else [], empty=not rows)
         elif intent == "podium_prediction":
             item["features"] = g.get("features", {})
             item["m1_probability"] = None if item["features"] else m1_probability(e["driverIds"][0], e["raceId"])
         else:
             item["refusal"] = True
         items.append(item)
+    for qid, intent, template, turns, expect, g in DIALOGUES:
+        e = ids(g)
+        rows = GOLD[template](e)
+        items.append({"id": qid, "intent": intent, "question": turns[-1], "turns": turns, "expect": expect,
+                      "template": template, "gold_entities": g, "gold_ids": e, "rows": rows,
+                      "key": key_values(template, rows), "template_key": key_values(template, rows),
+                      "empty": not rows})
     return items
 
 
 def main() -> None:
     items = build()
-    counts = pd.Series([i["intent"] for i in items]).value_counts()
-    assert len(items) == 40 and (counts == 4).all(), counts
+    single = [i for i in items if "turns" not in i]
+    counts = pd.Series([i["intent"] for i in single]).value_counts()
+    assert len(single) == 40 and (counts == 4).all(), counts
     with OUT.open("w") as f:
         for item in items:
             f.write(json.dumps(item, default=str) + "\n")
-    print(f"wrote {len(items)} questions to {OUT}")
+    print(f"wrote {len(single)} questions and {len(items) - len(single)} conversations to {OUT}")
     for i in items:
         gold = ("NO DATA" if i.get("empty") else i.get("key") if i["template"] else
                 f"p={i['m1_probability']}" if i["intent"] == "podium_prediction" else "refusal")

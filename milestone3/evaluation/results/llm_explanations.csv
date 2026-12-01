@@ -1,0 +1,9 @@
+model,prompt,explained,answers_with_unsupported_numbers,fidelity_top3,named_features_not_given,faithfulness,causal_language,mean_latency_s,mean_input_tokens,mean_output_tokens
+openai/gpt-oss-120b,v1,20/20,0.0,0.983,0.0,1.0,0.05,2.197,624.9,178.25
+openai/gpt-oss-120b,v2,20/20,0.0,1.0,0.0,1.0,0.0,4.282,1173.9,173.3
+gemini-3.5-flash-lite,v1,20/20,0.0,1.0,0.0,1.0,0.0,3.354,588.3,200.95
+gemini-3.5-flash-lite,v2,20/20,0.0,1.0,0.0,1.0,0.0,4.426,1166.3,173.35
+openai/gpt-oss-20b,v1,20/20,0.05,1.0,0.0,0.994,0.2,1.745,624.9,198.15
+openai/gpt-oss-20b,v2,20/20,0.0,0.983,0.0,1.0,0.0,4.816,1173.9,184.85
+qwen/qwen3.8-27b,v1,20/20,0.05,1.0,0.0,0.992,0.0,2.647,606.45,174.5
+qwen/qwen3.8-27b,v2,20/20,0.0,1.0,0.0,1.0,0.05,5.964,1202.45,167.45

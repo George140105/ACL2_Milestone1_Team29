@@ -16,12 +16,14 @@ from preprocessing import extract  # noqa: E402
 from preprocessing.intent_examples import EXAMPLES  # noqa: E402
 from retrieval.templates import T  # noqa: E402
 
-ITEMS = check_qa.load()
-BY_ID = {i["id"]: i for i in ITEMS}
+ALL = check_qa.load()
+ITEMS = [i for i in ALL if "turns" not in i]           # the 40 single questions
+DIALOGUES = [i for i in ALL if "turns" in i]
+BY_ID = {i["id"]: i for i in ALL}
 
 
 def test_forty_questions_four_per_intent():
-    assert len(ITEMS) == 40 and len(BY_ID) == 40
+    assert len(ITEMS) == 40 and len(BY_ID) == 46
     for intent in c.INTENTS:
         assert sum(i["intent"] == intent for i in ITEMS) == 4, intent
 
@@ -45,8 +47,8 @@ def _close(a, b) -> bool:
 
 def test_file_is_what_gold_builds():
     built = json.loads(json.dumps(gold.build(), default=str))
-    bad = [b["id"] for b, i in zip(built, ITEMS) if not _close(b, i)]
-    assert len(built) == len(ITEMS) and not bad, bad            # rerun python -m evaluation.gold after edits
+    bad = [b["id"] for b, i in zip(built, ALL) if not _close(b, i)]
+    assert len(built) == len(ALL) and not bad, bad            # rerun python -m evaluation.gold after edits
 
 
 def test_gold_entities_match_the_extractor():
@@ -58,14 +60,23 @@ def test_gold_entities_match_the_extractor():
 
 
 def test_gold_spot_checks():
-    assert BY_ID["dp1"]["key"] == ["Nico Rosberg", 21, 385.0, 9, 16]
-    assert BY_ID["cp1"]["key"] == ["Red Bull", 19, 596.0, 13, 24]
+    assert BY_ID["dp1"]["template_key"] == ["Nico Rosberg", 21, 385.0, 9, 16]
+    assert BY_ID["dp1"]["key"] == ["Nico Rosberg", 9]                        # what the question asks for
+    assert BY_ID["cp1"]["template_key"] == ["Red Bull", 19, 596.0, 13, 24]
+    assert BY_ID["cp1"]["key"] == ["Red Bull", 596.0]
     assert BY_ID["rc1"]["key"] == ["Sebastian Vettel", "Lewis Hamilton", "Jenson Button"]
-    assert BY_ID["qg2"]["key"] == ["Sebastian Vettel", 15]
+    assert BY_ID["qg2"]["key"] == [15]
     assert BY_ID["ps2"]["empty"] and BY_ID["ps2"]["rows"] == []     # pit-stop data starts in 2011
     assert BY_ID["pp1"]["m1_probability"] == pytest.approx(0.7455, abs=1e-4)
     assert BY_ID["pp2"]["features"] == {"grid_clean": 3} and BY_ID["pp2"]["m1_probability"] is None
     assert all(BY_ID[k]["refusal"] for k in ("oo1", "oo2", "oo3", "oo4"))
+
+
+def test_every_retrieval_question_says_what_it_asks():
+    assert {i["id"] for i in ITEMS if i["template"]} == set(gold.ASKS)
+    for i in ITEMS:
+        if i["template"] and not i["empty"]:
+            assert i["key"], i["id"]
 
 
 def test_neo4j_rounding_is_half_up():
@@ -112,3 +123,35 @@ def test_tied_rows_may_come_back_in_any_order():
     assert not check_qa.rows_match(swapped, rows)[0]                      # without the template, order is strict
     wrong = rows[:3] + [dict(rows[3], Seconds=25.0), rows[4]]
     assert not check_qa.rows_match(wrong, rows, "pit_stops.fastest_in_race")[0]
+
+
+def test_conversations_cover_ambiguity_and_follow_ups():
+    assert len(DIALOGUES) == 6
+    assert sum(d["expect"][0] == "clarify" for d in DIALOGUES) == 2          # ambiguous names the app must ask about
+    assert sum(len(d["turns"]) == 2 and d["expect"] == ["answer", "answer"] for d in DIALOGUES) == 3   # follow-ups
+    assert all(d["rows"] for d in DIALOGUES)
+    assert BY_ID["da1"]["key"][:1] == ["Lewis Hamilton"] and BY_ID["da3"]["gold_ids"]["driverIds"] == [854]
+
+
+def test_check_conversations(perfect_graph, monkeypatch):
+    import retrieval
+    recs = {}
+    for d in DIALOGUES:                    # the fake graph answers every query of this conversation with its gold rows
+        monkeypatch.setattr(retrieval.graph, "run", lambda cypher, params, rows=d["rows"]: rows)
+        recs[d["id"]] = check_qa.check_dialogue(d)
+    assert recs["da1"]["kinds"] == ["clarify", "answer"] and recs["da1"]["stage"] == "ok"
+    assert recs["da3"]["kinds"] == ["answer"] and recs["da3"]["stage"] == "ok"        # the season settles it
+    assert recs["df1"]["stage"] == "ok" and recs["df2"]["stage"] == "ok"
+    # known weakness: "What about in qualifying?" after a points comparison asks for one driver's poles
+    assert recs["df3"]["stage"] != "ok"
+
+
+def test_wrong_reply_kinds_are_attributed(perfect_graph, monkeypatch):
+    import session.pipeline as sp
+    d = BY_ID["df1"]
+    monkeypatch.setattr(check_qa, "DEFAULT_METHOD", "rules")
+    real = sp.backends.classify
+    monkeypatch.setattr(sp.backends, "classify", lambda text, method="rules": __import__("dataclasses").replace(
+        real(text, method), label="podium_prediction"))                     # every turn misrouted to prediction
+    rec = check_qa.check_dialogue(d)
+    assert rec["kinds"] == ["handoff", "handoff"] and rec["stage"] == "intent"

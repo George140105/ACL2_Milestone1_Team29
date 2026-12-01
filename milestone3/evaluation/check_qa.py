@@ -9,6 +9,9 @@ router, the template on the live graph) and every failure is attributed to the f
     query    intent and entities are right but the rows differ from the pandas gold (evaluation/gold.py)
 Prediction questions also check the prefilled inputs and, when the question adds none, the Milestone 1 probability.
 Out-of-scope questions must be refused; no in-domain question may be.
+Conversations (ambiguous names, follow-ups) run through the session pipeline with the real parts: every reply must be
+of the expected kind (a clarifying question or an answer), and the final answer must use the expected template,
+entities and rows. Their first failing stage is one of: clarification, intent, entity, query.
 
 Writes evaluation/results/qa_retrieval.jsonl: per question the stage verdicts and the retrieved result. The model
 comparison (Member 3) reads the retrieved results from this file, so every model answers from the same rows.
@@ -165,7 +168,50 @@ def check(item: dict) -> dict:
     return rec
 
 
+def check_dialogue(item: dict) -> dict:
+    """Run the conversation through the session pipeline; no language model is called (answers are judged in
+    compare_llms.py), so the check covers clarification, the entity cache, intent, template and rows."""
+    import config
+    from contracts import Entities as E
+    from session.pipeline import Settings, run_turn
+    from session.state import SessionState
+
+    config.STUB_PARTS = set()                                  # the real parts, whatever the app is set to
+    state, settings = SessionState(), Settings(models=[], intent_method=DEFAULT_METHOD)
+    kinds = []
+    for text in item["turns"]:
+        run_turn(state, text, settings)
+        kinds.append(state.messages[-1]["kind"])
+    trace = state.messages[-1].get("trace") or {}
+    rec = {"id": item["id"], "question": " / ".join(item["turns"]), "intent": item["intent"], "dialogue": True,
+           "kinds": kinds, "predicted_intent": trace.get("intent"), "template": trace.get("template_id"),
+           "refused": False}
+    ents = E(**trace["entities"]) if trace.get("entities") else E()
+    rec["entities"] = ents.to_dict()
+    rec["intent_ok"] = trace.get("intent") == item["intent"]
+    rec["entity_ok"], ent_why = entities_ok(entity_ids(ents), item["gold_ids"])
+    rows_ok, rows_why = rows_match(trace.get("rows") or [], item["rows"], item["template"])
+    wrong_kind = [(k, e) for k, e in zip(kinds, item["expect"]) if k != e]
+    if any({k, e} == {"clarify", "answer"} for k, e in wrong_kind):         # asked when it should answer, or not
+        rec["stage"], rec["why"] = "clarification", f"replies {kinds}, expected {item['expect']}"
+    elif wrong_kind:                     # refused, asked to rephrase or opened the prediction view: wrong intent
+        rec["stage"], rec["why"] = "intent", f"replies {kinds}, expected {item['expect']}"
+    elif not rec["intent_ok"]:
+        rec["stage"], rec["why"] = "intent", f"answered as {trace.get('intent')} ({trace.get('template_id')})"
+    elif not rec["entity_ok"]:
+        rec["stage"], rec["why"] = "entity", ent_why
+    elif trace.get("template_id") != item["template"]:
+        rec["stage"], rec["why"] = "query", f"router chose {trace.get('template_id')}"
+    elif not rows_ok:
+        rec["stage"], rec["why"] = "query", rows_why
+    else:
+        rec["stage"], rec["why"] = "ok", ""
+    return rec
+
+
 def summary(recs: list[dict]) -> dict:
+    dialogues = [r for r in recs if r.get("dialogue")]
+    recs = [r for r in recs if not r.get("dialogue")]
     n = len(recs)
     in_domain = [r for r in recs if r["intent"] != OUT_OF_SCOPE]
     oos = [r for r in recs if r["intent"] == OUT_OF_SCOPE]
@@ -180,6 +226,7 @@ def summary(recs: list[dict]) -> dict:
             "oos_refusal_rate": sum(r["refused"] for r in oos) / len(oos),
             "false_refusal_rate": sum(r["refused"] for r in in_domain) / len(in_domain),
             "failures_by_stage": {k: v for k, v in stages.items() if k != "ok"},
+            "conversations_ok": f"{sum(r['stage'] == 'ok' for r in dialogues)}/{len(dialogues)}",
             "intent_method": DEFAULT_METHOD}
 
 
@@ -187,7 +234,7 @@ def main() -> None:
     items = load()
     recs = []
     for item in items:
-        rec = check(item)
+        rec = check_dialogue(item) if "turns" in item else check(item)
         recs.append(rec)
         mark = "ok " if rec["stage"] == "ok" else rec["stage"][:6]
         print(f"{mark:6} {item['id']:4} {item['question'][:66]:66} {rec.get('why', '')}")

@@ -94,7 +94,7 @@ def test_few_shot_examples_use_real_graph_values():
 
 def test_explain_prompt_has_contributions_defaults_and_facts_but_not_the_result():
     msgs = prompts.explain_messages(PRED)
-    user = msgs[1]["content"]
+    user = msgs[-1]["content"]
     assert "Max Verstappen at the 2024 Japanese Grand Prix" in user and "82.6%" in user and "36%" in user
     assert "Starting grid position = 1: +21.0 percentage points" in user
     assert "Gap to the fastest Q1 lap = 0.4 % slower: -2.0 percentage points" in user
@@ -107,7 +107,7 @@ def test_explain_prompt_has_contributions_defaults_and_facts_but_not_the_result(
 def test_explain_prompt_handles_no_upward_inputs_and_no_facts():
     p = PredictionResult(**{**PRED.__dict__, "shap_top": [{"feature": "grid_clean", "value": 18, "contribution": -0.1}],
                             "graph_facts": [], "race": None, "driver": {}})
-    user = prompts.explain_messages(p)[1]["content"]
+    user = prompts.explain_messages(p)[-1]["content"]
     assert "pushed the probability up:\n- none" in user and "- none available" in user
     assert "a driver entered by hand" in user
 
@@ -208,3 +208,18 @@ def test_cut_off_answers_raise_and_fall_back(monkeypatch, content, reason):
 
 def test_season_ranges_are_not_counted_as_numbers():
     assert metrics.numbers("47 of 50 entries in 2023\u201124 and 2023-24") == [47, 50, 2023, 2023]
+
+
+def test_explanation_versions():
+    v1, v2 = prompts.explain_messages(PRED, "v1"), prompts.explain_messages(PRED, "v2")
+    assert [m["role"] for m in v1] == ["system", "user"]
+    assert [m["role"] for m in v2] == ["system", "user", "assistant", "user"]          # one worked example
+    assert "never add contributions together" in v2[0]["content"] and "never add" not in v1[0]["content"]
+    assert v1[-1]["content"] == v2[-1]["content"] and prompts.EXPLAIN_VERSION == "v2"
+
+
+def test_explanation_example_follows_its_own_rules():
+    from evaluation import metrics
+    ctx, ans = prompts.EXPLAIN_EXAMPLE
+    assert metrics.faithfulness(ans, ctx)["unsupported"] == [] and not metrics.banned(ans, metrics.CAUSAL)
+    assert 4 <= metrics.sentences(ans) <= 6
