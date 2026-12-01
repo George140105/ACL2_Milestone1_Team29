@@ -10,7 +10,9 @@ The cache holds the last identified entities. A new message replaces only the sl
     "What is the capital of France?"  -> out of scope: cache untouched
 
 Time slots (year_from, year_to, before_year) are replaced as a group: a message that names a season
-drops a cached "before YEAR" and the reverse, so the two never mix.
+drops a cached "before YEAR" and the reverse, so the two never mix. A race and the circuit/season slots
+replace each other too: a race fixes its own circuit and season, and a newly named circuit or season clears
+a cached race, so the cache never holds a race that contradicts its circuit or year.
 """
 from __future__ import annotations
 
@@ -50,6 +52,7 @@ class SessionState:
     last_intent: str | None = None
     pending: PendingClarification | None = None
     changed_slots: set[str] = field(default_factory=set) # slots changed by the last turn (sidebar highlight)
+    prediction_request: Entities | None = None           # set by a podium_prediction turn; read by the prediction view
 
 
 @dataclass
@@ -69,6 +72,10 @@ def _apply(cache: Entities, extraction: Extraction) -> tuple[Entities, set[str]]
     named = set(extraction.named_slots)
     if named & TIME_SLOTS:                         # time slots move as a group
         named |= TIME_SLOTS
+    if "race" in named:                            # a race fixes its own circuit and season
+        named |= {"circuit"} | TIME_SLOTS
+    elif named & ({"circuit"} | TIME_SLOTS):       # a new circuit or season no longer matches a cached race
+        named.add("race")
     for slot in named:
         setattr(new, slot, copy.deepcopy(getattr(extraction.entities, slot)))
     changed = {s for s in named if getattr(new, s) != getattr(cache, s)}
@@ -138,5 +145,5 @@ def resolve_ambiguity(pending: PendingClarification, chosen: dict) -> Extraction
 def clarifying_question(slot: str, candidates: list[dict]) -> str:
     """Wording of the clarifying question for an ambiguous name."""
     what = {"drivers": "driver", "constructors": "team", "circuit": "circuit", "race": "race"}.get(slot, slot)
-    options = "; ".join(f"{i}. {c.get('label', c.get('name'))}" for i, c in enumerate(candidates, 1))
-    return f"That name matches more than one {what}. Which one do you mean? {options}"
+    options = "\n".join(f"{i}. {c.get('label', c.get('name'))}" for i, c in enumerate(candidates, 1))
+    return f"That name matches more than one {what}. Which one do you mean?\n\n{options}"

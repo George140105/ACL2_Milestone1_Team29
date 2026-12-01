@@ -149,3 +149,14 @@ def test_stub_prediction_and_llm_failure_shapes():
     assert rr.empty
     a = stubs.answer("q", stubs.run_retrieval(DRIVER_PERFORMANCE, Entities(drivers=[HAMILTON])), "stub-large-offline")
     assert a.error == "API connection error" and a.text.startswith("From the knowledge graph")
+
+
+def test_race_and_circuit_or_season_replace_each_other():
+    race = {"raceId": 1020, "name": "German Grand Prix", "year": 2019, "date": "2019-07-28"}
+    cache = Entities(drivers=[HAMILTON], circuit=SILVERSTONE, year_from=2021, year_to=2021)
+    r = merge(cache, DRIVER_PERFORMANCE, ext(["race"], race=race), pred(UNSURE, names_intent=False))
+    assert r.entities.race == race and r.entities.circuit is None and r.entities.year_from is None
+    assert r.entities.drivers == [HAMILTON]
+    r2 = merge(r.entities, DRIVER_PERFORMANCE, ext(["year_from", "year_to"], year_from=2020, year_to=2020),
+               pred(UNSURE, names_intent=False))
+    assert r2.entities.race is None and r2.entities.year_from == 2020
