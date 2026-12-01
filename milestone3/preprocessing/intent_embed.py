@@ -35,6 +35,7 @@ from .intent_examples import EXAMPLES
 from .intent_rules import oos_signal, scores as rule_scores
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+MIN_SCORE_FLOOR = 0.30
 
 # Replaceable for tests (a function list[str] -> array of shape (n, d)); None = the real model.
 ENCODER: Callable[[list[str]], np.ndarray] | None = None
@@ -105,7 +106,9 @@ def tune(labels: list[str], vectors: np.ndarray, mode: str = "max") -> tuple[flo
     Thresholds maximise (correct accepted - wrong accepted): asking to rephrase is cheaper than a wrong answer."""
     rows = _loo_rows(labels, vectors, mode)
     best_key, best_val = (0.0, 0.0), None
-    for min_score in np.arange(0.10, 0.80, 0.01):
+    # the spec requires a real minimum score, so the search starts at MIN_SCORE_FLOOR: below it the cut-off would
+    # never fire and only the margin would decide (no labelled question scored under 0.30 with all-MiniLM-L6-v2)
+    for min_score in np.arange(MIN_SCORE_FLOOR, 0.80, 0.01):
         for min_margin in np.arange(0.0, 0.10, 0.005):
             accepted = [ok for s, m, ok in rows if s >= min_score and m >= min_margin]
             value = sum(accepted) - (len(accepted) - sum(accepted))

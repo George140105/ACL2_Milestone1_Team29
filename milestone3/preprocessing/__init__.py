@@ -1,7 +1,7 @@
 """Member 1: intent classification (rule-based and neural) and entity extraction.
 
 The two functions the rest of the app calls:
-    classify(text, method=DEFAULT_METHOD) -> IntentPrediction     method: "rules" | "embedding"
+    classify(text, method=DEFAULT_METHOD) -> IntentPrediction     method: "rules" | "embedding" | "hybrid"
     extract(text) -> Extraction
 """
 from __future__ import annotations
@@ -10,8 +10,10 @@ from contracts import Extraction, IntentPrediction
 
 from .entities import extract, resolve_race
 
-# Which classifier the app uses by default. Set from evaluation/eval_intent.py results (see evaluation/results/).
-DEFAULT_METHOD = "rules"
+# Which classifier the app uses by default. Set from evaluation/eval_intent.py results (see evaluation/results/):
+# embedding similarity had the higher accuracy with an UNSURE rate within the limit.
+DEFAULT_METHOD = "embedding"
+DEPLOYABLE = ["rules", "embedding"]   # the two approaches the spec compares; "hybrid" is a reported experiment
 
 
 def classify(text: str, method: str = DEFAULT_METHOD, extraction: Extraction | None = None) -> IntentPrediction:
@@ -23,7 +25,16 @@ def classify(text: str, method: str = DEFAULT_METHOD, extraction: Extraction | N
     if method == "embedding":
         from .intent_embed import classify_embed
         return classify_embed(text, extraction)
-    raise ValueError(f"unknown method {method!r}: use 'rules' or 'embedding'")
+    if method == "hybrid":
+        # experiment, not deployed: rules first, embedding only when the rules are unsure
+        from dataclasses import replace
+
+        from contracts import UNSURE
+        first = classify(text, "rules", extraction)
+        if first.label != UNSURE:
+            return replace(first, method="hybrid")
+        return replace(classify(text, "embedding", extraction), method="hybrid")
+    raise ValueError(f"unknown method {method!r}: use 'rules', 'embedding' or 'hybrid'")
 
 
-__all__ = ["classify", "extract", "resolve_race", "DEFAULT_METHOD"]
+__all__ = ["classify", "extract", "resolve_race", "DEFAULT_METHOD", "DEPLOYABLE"]

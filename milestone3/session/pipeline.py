@@ -36,11 +36,16 @@ MISSING_QUESTIONS = {
 }
 
 
+def _default_intent_method() -> str:
+    from preprocessing import DEFAULT_METHOD     # one source: Member 1's choice from evaluation/eval_intent.py
+    return DEFAULT_METHOD
+
+
 @dataclass
 class Settings:
     models: list[str] = field(default_factory=list)   # the two models compared side by side
     few_shot: bool = True
-    intent_method: str = "embedding"
+    intent_method: str = field(default_factory=lambda: _default_intent_method())
 
 
 def _say(state: SessionState, kind: str, content: str, **extra) -> dict:

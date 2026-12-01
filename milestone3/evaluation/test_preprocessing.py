@@ -276,3 +276,19 @@ def test_embed_real_model_spec_examples():
     for t, label, want in got:
         print(f"{'ok ' if label == want else 'XX '} {label:24} {t}")
     assert sum(label == want for _, label, want in got) >= 8          # the full numbers come from eval_intent.py
+
+
+def test_hybrid_uses_rules_first_then_embedding(fake_encoder):
+    # a question the rules route on their own keeps the rules' label; the method is reported as hybrid
+    p = classify("How many podiums did Leclerc get in 2022?", "hybrid")
+    assert p.label == c.DRIVER_PERFORMANCE and p.method == "hybrid"
+    from preprocessing import DEFAULT_METHOD, DEPLOYABLE
+    assert DEFAULT_METHOD in DEPLOYABLE and "hybrid" not in DEPLOYABLE
+
+
+def test_embedding_minimum_score_is_a_real_cut_off():
+    from preprocessing import intent_embed as ie
+    labels = ["a", "a", "b", "b"]
+    v = np.array([[1, 0], [0.9, 0.1], [0, 1], [0.1, 0.9]], dtype=np.float32)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    assert ie.tune(labels, v)[0] >= ie.MIN_SCORE_FLOOR >= 0.3

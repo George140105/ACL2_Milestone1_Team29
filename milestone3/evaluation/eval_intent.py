@@ -11,6 +11,8 @@ Writes into evaluation/results/:
 
 Scoring: UNSURE counts as wrong for accuracy (the user has to rephrase), and is also reported on its own.
 Deploy rule: the method with the higher accuracy among those with an UNSURE rate of at most MAX_UNSURE.
+Only rules and embedding (the two approaches the spec compares) can be deployed. "hybrid" (rules first, embedding
+when the rules are unsure) is evaluated and reported as an experiment, never recommended.
 """
 from __future__ import annotations
 
@@ -26,12 +28,12 @@ sys.path.insert(0, str(ROOT))
 import pandas as pd  # noqa: E402
 
 from contracts import INTENTS, UNSURE  # noqa: E402
-from preprocessing import classify, extract  # noqa: E402
+from preprocessing import DEFAULT_METHOD, DEPLOYABLE, classify, extract  # noqa: E402
 
 LABELLED = ROOT / "evaluation" / "intent_labelled.csv"
 RESULTS = ROOT / "evaluation" / "results"
 MAX_UNSURE = 0.15
-METHODS = ["rules", "embedding"]
+METHODS = ["rules", "embedding", "hybrid"]
 
 
 def load_labelled(path: Path = LABELLED) -> pd.DataFrame:
@@ -97,6 +99,7 @@ def plot_confusion(p: pd.DataFrame, method: str, path: Path) -> None:
 
 
 def recommend(all_metrics: dict) -> str | None:
+    all_metrics = {m: v for m, v in all_metrics.items() if m in DEPLOYABLE}
     ok = {m: v for m, v in all_metrics.items() if v["unsure_rate"] <= MAX_UNSURE}
     pool = ok or all_metrics
     return max(pool, key=lambda m: (pool[m]["accuracy"], -pool[m]["unsure_rate"])) if pool else None
@@ -135,9 +138,10 @@ def main(argv: list[str] | None = None) -> dict:
         print(f"  {label:26}" + "".join(f"{all_metrics[m]['per_class_recall'].get(label, 0):>12.0%}" for m in methods))
     print(f"  {'ACCURACY':26}" + "".join(f"{all_metrics[m]['accuracy']:>12.1%}" for m in methods))
     print(f"  {'UNSURE rate':26}" + "".join(f"{all_metrics[m]['unsure_rate']:>12.1%}" for m in methods))
-    if len(methods) == 2:
-        print(f"\ndeploy: {best}  (higher accuracy with UNSURE <= {MAX_UNSURE:.0%}); "
-              f"set DEFAULT_METHOD = {best!r} in preprocessing/__init__.py")
+    if all(m in all_metrics for m in DEPLOYABLE):
+        print(f"\ndeploy: {best}  (higher accuracy with UNSURE <= {MAX_UNSURE:.0%}; hybrid is not deployable)")
+        if best != DEFAULT_METHOD:
+            print(f"  DEFAULT_METHOD in preprocessing/__init__.py is {DEFAULT_METHOD!r}: change it to {best!r}")
     print(f"results written to {RESULTS}")
     return all_metrics
 

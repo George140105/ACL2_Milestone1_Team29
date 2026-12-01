@@ -1,6 +1,6 @@
 """Example phrasings per intent for the embedding classifier (spec 1.a, approach 2).
 
-10 per intent, embedded once per process. Keep these phrased differently from evaluation/intent_labelled.csv:
+10 to 12 per intent, embedded once per process. Keep these phrased differently from evaluation/intent_labelled.csv:
 the labelled set measures the classifier, these train it. Names are spread across intents on purpose, so a driver
 or team name does not by itself pull a question toward one intent.
 """
@@ -19,6 +19,9 @@ EXAMPLES: dict[str, list[str]] = {
         "How did Charles Leclerc perform at Monza over the years?",
         "In which season did Jenson Button make his debut?",
         "What is George Russell's record at Interlagos before 2023?",
+        # added after the Milestone 3 merge: season podium counts were pulled toward podium prediction
+        "How many podiums did Max Verstappen score in 2020?",
+        "Count Lewis Hamilton's top-three finishes in 2019",
     ],
     CONSTRUCTOR_PERFORMANCE: [
         "How many points did McLaren score in 2023?",
@@ -31,6 +34,7 @@ EXAMPLES: dict[str, list[str]] = {
         "How dependable were Renault's cars from 2005 to 2010?",
         "Total points for Mercedes across 2014 to 2020",
         "How many wins has Lotus F1 had at Spa?",
+        "How reliable were McLaren's cars in 2017?",
     ],
     HEAD_TO_HEAD: [
         "Hamilton versus Rosberg: who had more wins in 2016?",
@@ -67,6 +71,7 @@ EXAMPLES: dict[str, list[str]] = {
         "Which driver climbed the most positions during the 2019 German Grand Prix?",
         "How often did Leclerc qualify on pole in 2022?",
         "Who lined up second on the grid at the 2017 Singapore Grand Prix?",
+        "Who gained the most places from the grid at Silverstone in 2018?",
     ],
     PIT_STOPS: [
         "What was the quickest pit stop at the 2019 Brazilian Grand Prix?",
@@ -103,6 +108,7 @@ EXAMPLES: dict[str, list[str]] = {
         "Which team had the most mechanical retirements in 2017?",
         "How often did Grosjean crash out in 2020?",
         "What caused most non-finishes in 1990?",
+        "How many retirements did Valtteri Bottas have in 2021?",
     ],
     PODIUM_PREDICTION: [
         "Predict whether Leclerc finishes on the podium at Monaco 2024",

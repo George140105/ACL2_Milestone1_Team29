@@ -60,7 +60,9 @@ def render_sidebar(state: SessionState) -> Settings:
     a = st.sidebar.selectbox("Model A", models, index=0, key="model_a")
     b = st.sidebar.selectbox("Model B", models, index=min(1, len(models) - 1), key="model_b")
     few = st.sidebar.toggle("Few-shot prompt", value=True, key="few_shot")
-    method = st.sidebar.radio("Intent classifier", ["embedding", "rules"], horizontal=True, key="intent_method")
+    from preprocessing import DEFAULT_METHOD, DEPLOYABLE
+    method = st.sidebar.radio("Intent classifier", DEPLOYABLE, index=DEPLOYABLE.index(DEFAULT_METHOD),
+                              horizontal=True, key="intent_method")
     render_cache(state)
     if st.sidebar.button("New conversation"):
         st.session_state.sess = SessionState()
